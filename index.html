@@ -1,1031 +1,213 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ultimate Laptop List by Shoegaze</title>
+  <meta name="description" content="Kurasi laptop buat mahasiswa dan developer: spek jujur, harga Shopee yang sudah dicek, plus panduan setup Windows.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ultimate Laptop List by Shoegaze">
+  <meta property="og:description" content="Kurasi laptop buat mahasiswa dan developer: spek jujur, harga Shopee yang sudah dicek.">
+  <meta property="og:url" content="https://irzi-shoegaze.github.io/Ultimate-Laptop-List-by-Shoegaze/">
+  <meta property="og:image" content="https://irzi-shoegaze.github.io/Ultimate-Laptop-List-by-Shoegaze/images/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💻</text></svg>">
   <script>
-    window.FontAwesomeConfig = { autoReplaceSvg: 'nest' };
+    (() => {
+      let t; try { t = JSON.parse(localStorage.getItem('theme')); } catch {}
+      document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    })();
   </script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rekomendasi Laptop by Shoegaze</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace']
-          },
-          colors: {
-            bg: '#0B0E14',
-            surface: '#151926',
-            raised: '#1C2133',
-            line: '#23293D',
-            sub: '#8B93A7',
-            soft: '#C9D1E6',
-            accent: '#4F75FF',
-            pos: '#22C55E',
-            neg: '#EF4444'
-          }
-        }
-      }
-    }
-  </script>
-  <style>
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { scrollbar-width: none; }
-    summary::-webkit-details-marker { display: none; }
-    @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.4); } 100% { transform: scale(1); } }
-    .heart-pop { animation: pop .35s ease; }
-    @keyframes cardIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-    .card-in { animation: cardIn .4s cubic-bezier(.2, .7, .2, 1) both; }
-    .bg-grid {
-      background-image: linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
-      background-size: 32px 32px;
-    }
-    ::selection { background: #4F75FF; color: #fff; }
-    #netlify-identity-widget, #netlify-toolbar, a[href*="netlify.com"] { display: none !important; }
-  </style>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Geist:wght@400;500;600&family=Geist+Mono&display=swap">
+  <link rel="stylesheet" href="style.css?v=20261223">
 </head>
-<body class="bg-bg font-sans text-soft antialiased selection:bg-accent selection:text-white overflow-x-hidden">
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5S3.5 15.6 3.5 9.3A4.8 4.8 0 0 1 12 6.4a4.8 4.8 0 0 1 8.5 2.9c0 6.3-8.5 11.2-8.5 11.2Z"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M8 20h8M5 7h14M5 7l-3 7a3.2 3.2 0 0 0 6 0L5 7ZM19 7l-3 7a3.2 3.2 0 0 0 6 0l-3-7Z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l1 12H4L5 8ZM8.5 8a3.5 3.5 0 0 1 7 0"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7L7 5Z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8.300 18.800L4 20Z"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M8 16 17 7M9 7h8v8"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 3.500 4.500v13.500c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2V4.500C17 4.500 14 5 12 6.500ZM12 6.500V20"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z"/></symbol>
+</svg>
 
-  <!-- Ambient background -->
-  <div class="pointer-events-none absolute inset-x-0 top-0 h-[520px] overflow-hidden">
-    <div class="bg-grid absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent)]"></div>
-    <div class="absolute left-1/2 top-[-180px] h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-accent/20 blur-[120px]"></div>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><strong>Ultimate Laptop List</strong><span>by Shoegaze</span></a>
+    <button class="icon-btn" id="theme" aria-label="Ganti tema terang atau gelap"><svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+    <button class="icon-btn" id="wish-btn" aria-label="Buka wishlist"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg><span class="count" id="wish-n" hidden>0</span></button>
+    <button class="btn btn-line guide-btn" data-guide="setup" aria-label="Setup guide"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Setup guide</span></button>
   </div>
+</header>
 
-  <!-- Header -->
-  <header id="header" class="sticky top-0 z-40 border-b border-line/80 bg-bg/75 backdrop-blur-xl">
-    <div class="mx-auto flex h-16 w-full max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-6">
-      <a href="#" class="flex min-w-0 items-center gap-2.5">
-        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-accent/40 bg-accent/15 text-accent shadow-[0_0_24px_-4px_rgba(79,117,255,0.6)]">
-          <i class="fa-solid fa-laptop-code text-sm"></i>
-        </span>
-        <span class="min-w-0 leading-tight">
-          <span class="block truncate text-[15px] font-bold tracking-tight text-white">Rekomendasi Laptop</span>
-          <span class="block font-mono text-[10px] text-sub">by shoegaze</span>
-        </span>
-      </a>
-      <div class="flex items-center gap-2">
-        <button id="hdr-wish" class="relative flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-surface/70 text-sub transition hover:text-white active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-label="Buka wishlist">
-          <i class="fa-regular fa-heart"></i>
-          <span id="hdr-wish-count" class="absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-neg px-1 text-[10px] font-bold text-white ring-2 ring-bg">0</span>
-        </button>
-        <button data-guide="setup" class="flex h-11 items-center gap-2 rounded-xl border border-line bg-surface/70 px-3 text-[13px] font-semibold text-white transition hover:border-accent/50 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:px-4">
-          <i class="fa-solid fa-terminal text-[12px] text-accent"></i>
-          <span class="hidden sm:inline">Setup Guide &amp; Notes</span>
-          <span class="sm:hidden">Guide</span>
-        </button>
+<main>
+  <section class="hero wrap">
+    <div>
+      <h1><span><i>Laptop yang</i></span><span><i>beneran worth it,</i></span><span><i>tanpa basa-basi</i></span></h1>
+      <p class="lead">Kurasi buat mahasiswa dan developer. Spek jujur, harga realistis, no sponsor. Geser budget kamu, pick terbaiknya muncul di layar.</p>
+      <div class="budget">
+        <div class="budget-row"><label for="budget">Budget maksimal</label><output id="budget-out" for="budget">Rp13 jt</output></div>
+        <input class="range" id="budget" type="range" min="9" max="20" step="1" value="13">
+        <button class="btn btn-main" id="budget-go"><span>Lihat <span id="budget-n" class="num">0</span> laptop di budget ini</span></button>
       </div>
     </div>
-  </header>
-
-  <div id="page" class="relative mx-auto w-full max-w-[1280px] px-4 pb-44 sm:px-6">
-    <!-- Intro -->
-    <section id="intro" class="pb-5 pt-6 lg:pb-8 lg:pt-10">
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="inline-flex items-center gap-2 rounded-full border border-pos/30 bg-pos/10 px-2.5 py-1 font-mono text-[11px] font-medium text-[#4ADE80]">
-          <span class="relative flex h-2 w-2">
-            <span class="absolute inset-0 animate-ping rounded-full bg-pos opacity-70"></span>
-            <span class="relative h-2 w-2 rounded-full bg-pos"></span>
+    <div class="lap">
+      <div class="lid">
+        <button class="screen" id="screen">
+          <span class="screen-in">
+            <span class="screen-img" id="s-shot"></span>
+            <span class="screen-txt">
+              <span class="t" id="s-tier" style="display:block"></span>
+              <span class="n" id="s-name"></span>
+              <span class="p" id="s-price" style="display:block"></span>
+              <span class="c" id="s-cpu" style="display:block"></span>
+            </span>
           </span>
-          Updated 11/11/2026
-        </span>
-        <span class="rounded-full border border-line px-2.5 py-1 font-mono text-[11px] text-sub">no sponsor · opinionated</span>
-      </div>
-      <h1 class="mt-4 max-w-3xl text-[28px] font-extrabold leading-[1.1] tracking-tight text-white sm:text-4xl lg:text-[46px]">
-        Laptop yang beneran <span class="bg-gradient-to-r from-[#8EA6FF] to-accent bg-clip-text text-transparent">worth it</span>. Tanpa basa-basi.
-      </h1>
-      <p class="mt-3 max-w-2xl text-[14px] leading-relaxed text-sub lg:text-[15px]">Kurasi buat mahasiswa &amp; developer — spek jujur, harga realistis, plus panduan setup Windows biar laptop baru langsung ngebut.</p>
-      
-      <dl id="stats" class="mt-5 grid max-w-lg grid-cols-3 divide-x divide-line rounded-xl border border-line bg-surface/60 backdrop-blur">
-        <div class="px-3 py-2.5">
-          <dt class="text-[10px] font-semibold uppercase tracking-wider text-sub">Dikurasi</dt>
-          <dd class="mt-0.5 text-lg font-bold text-white"><span id="stat-total">22</span> <span class="text-xs font-medium text-sub">laptop</span></dd>
-        </div>
-        <div class="px-3 py-2.5">
-          <dt class="text-[10px] font-semibold uppercase tracking-wider text-sub">Budget</dt>
-          <dd class="mt-0.5 text-lg font-bold text-white">5–18 <span class="text-xs font-medium text-sub">jt</span></dd>
-        </div>
-        <div class="px-3 py-2.5">
-          <dt class="text-[10px] font-semibold uppercase tracking-wider text-sub">Instant buy</dt>
-          <dd class="mt-0.5 text-lg font-bold text-[#4ADE80]"><span id="stat-instant">4</span> <span class="text-xs font-medium text-sub">pick</span></dd>
-        </div>
-      </dl>
-    </section>
-
-    <!-- Mobile quick access -->
-    <button data-guide="tips" id="quick-guide" class="group mb-4 flex w-full items-center gap-3 rounded-2xl border border-line bg-gradient-to-r from-accent/15 via-surface to-surface p-3 text-left transition active:scale-[0.99] lg:hidden">
-      <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent text-white shadow-[0_8px_20px_-6px_rgba(79,117,255,0.8)]">
-        <i class="fa-solid fa-book-open"></i>
-      </span>
-      <span class="min-w-0 flex-1">
-        <span class="block text-[14px] font-semibold text-white">Setup Guide &amp; Buyer Notes</span>
-        <span class="block truncate text-[12px] text-sub">Packing kayu · video unboxing · debloat Windows</span>
-      </span>
-      <i class="fa-solid fa-chevron-right text-xs text-sub transition group-hover:translate-x-0.5"></i>
-    </button>
-
-    <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-6">
-      <!-- Main column -->
-      <main id="main" class="min-w-0">
-        <!-- Toolbar -->
-        <section id="toolbar" class="space-y-3">
-          <div class="flex gap-2">
-            <label class="relative flex h-11 min-w-0 flex-1 items-center rounded-xl border border-line bg-surface transition focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/15">
-              <i class="fa-solid fa-magnifying-glass pl-3.5 text-[13px] text-sub"></i>
-              <input id="search" type="search" autocomplete="off" placeholder="Cari laptop, CPU, GPU…" class="h-10 w-full min-w-0 bg-transparent px-3 text-[14px] text-white placeholder:text-sub/70 focus:outline-none">
-              <kbd class="mr-2.5 hidden rounded-md border border-line bg-bg px-1.5 py-0.5 font-mono text-[10px] text-sub sm:block">/</kbd>
-            </label>
-            <div id="sort-wrap" class="relative">
-              <button id="sort-btn" aria-haspopup="listbox" aria-expanded="false" class="flex h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-[13px] font-medium text-white transition hover:border-[#343C57] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-                <i class="fa-solid fa-arrow-down-wide-short text-sub"></i>
-                <span id="sort-label" class="max-w-[96px] truncate sm:max-w-none">Rekomendasi</span>
-                <i class="fa-solid fa-chevron-down text-[10px] text-sub transition" id="sort-chev"></i>
-              </button>
-              <div id="sort-menu" role="listbox" class="absolute right-0 top-full z-30 mt-2 hidden w-60 origin-top-right rounded-xl border border-line bg-raised/95 p-1.5 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.8)] backdrop-blur-xl"></div>
-            </div>
-          </div>
-
-          <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div id="chips" class="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"></div>
-            <div class="flex items-center justify-between gap-4 lg:shrink-0">
-              <button id="top-toggle" role="switch" aria-checked="false" class="flex h-11 items-center gap-2.5 text-[13px] font-medium text-sub transition hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg">
-                <span id="toggle-track" class="relative h-6 w-10 shrink-0 rounded-full bg-line transition-colors">
-                  <span id="toggle-knob" class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform"></span>
-                </span>
-                Kategori 1–2 aja
-              </button>
-              <p class="font-mono text-[11px] text-sub"><span id="result-count" class="text-white">22</span> hasil</p>
-            </div>
-          </div>
-        </section>
-
-        <!-- Card grid -->
-        <div id="grid" class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2"></div>
-      </main>
-
-      <!-- Desktop sidebar -->
-      <aside id="sidebar" class="hidden lg:block">
-        <div class="sticky top-20 space-y-4">
-          <section id="tier-legend" class="rounded-2xl border border-line bg-surface p-4">
-            <h2 class="text-[11px] font-bold uppercase tracking-[0.14em] text-sub">Legenda Tier</h2>
-            <ul class="mt-3 space-y-2.5 text-[12px]">
-              <li class="flex items-center justify-between">
-                <span class="inline-flex items-center gap-1.5 rounded-full border border-pos/30 bg-pos/10 px-2 py-0.5 font-semibold text-[#4ADE80]"><i class="fa-solid fa-bolt text-[9px]"></i>1 · Instant Buy</span>
-                <span class="font-mono text-sub" id="leg-1">0</span>
-              </li>
-              <li class="flex items-center justify-between">
-                <span class="inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/15 px-2 py-0.5 font-semibold text-[#93A9FF]"><i class="fa-solid fa-star text-[9px]"></i>2 · My Top Pick</span>
-                <span class="font-mono text-sub" id="leg-2">0</span>
-              </li>
-              <li class="flex items-center justify-between">
-                <span class="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2 py-0.5 font-semibold text-cyan-300"><i class="fa-solid fa-tag text-[9px]"></i>3 · Best Value</span>
-                <span class="font-mono text-sub" id="leg-3">0</span>
-              </li>
-              <li class="flex items-center justify-between">
-                <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 font-semibold text-amber-300"><i class="fa-solid fa-award text-[9px]"></i>4 · Honorable</span>
-                <span class="font-mono text-sub" id="leg-4">0</span>
-              </li>
-              <li class="flex items-center justify-between">
-                <span class="inline-flex items-center gap-1.5 rounded-full border border-neg/30 bg-neg/10 px-2 py-0.5 font-semibold text-[#F87171]"><i class="fa-solid fa-triangle-exclamation text-[9px]"></i>5 · Overpriced</span>
-                <span class="font-mono text-sub" id="leg-5">0</span>
-              </li>
-            </ul>
-          </section>
-
-          <section id="side-notes" class="rounded-2xl border border-amber-400/25 bg-gradient-to-b from-amber-400/[0.07] to-surface p-4">
-            <h2 class="flex items-center gap-2 text-[13px] font-bold text-white"><i class="fa-solid fa-triangle-exclamation text-amber-300"></i>Notes sebelum checkout</h2>
-            <ul class="mt-3 space-y-2 text-[12px] leading-snug text-soft">
-              <li class="flex gap-2"><i class="fa-solid fa-box mt-0.5 text-[11px] text-amber-300"></i>Wajib asuransi + packing kayu (±Rp80–100rb)</li>
-              <li class="flex gap-2"><i class="fa-solid fa-video mt-0.5 text-[11px] text-amber-300"></i>Rekam video unboxing dari paket tersegel</li>
-              <li class="flex gap-2"><i class="fa-solid fa-ban mt-0.5 text-[11px] text-[#F87171]"></i>Hindari Axioo, Advan, Tecno, Infinix</li>
-            </ul>
-            <button data-guide="tips" class="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-line bg-bg/60 text-[12px] font-semibold text-white transition hover:border-amber-400/40">Baca tips lengkap <i class="fa-solid fa-arrow-right text-[10px]"></i></button>
-          </section>
-
-          <section id="side-setup" class="rounded-2xl border border-line bg-surface p-4">
-            <h2 class="flex items-center gap-2 text-[13px] font-bold text-white"><i class="fa-solid fa-terminal text-accent"></i>Debloat 1 baris</h2>
-            <div class="mt-3 overflow-hidden rounded-xl border border-line bg-bg">
-              <div class="flex items-center justify-between border-b border-line px-2.5 py-1">
-                <span class="font-mono text-[10px] text-sub">PowerShell (Admin)</span>
-                <button data-copy="iwr -useb https://christitus.com/win | iex" class="copy-btn flex h-8 items-center gap-1.5 rounded-md px-2 text-[11px] font-semibold text-sub transition hover:bg-white/5 hover:text-white"><i class="fa-regular fa-copy"></i><span class="lbl">Copy</span></button>
-              </div>
-              <pre class="no-scrollbar overflow-x-auto px-2.5 py-2.5 font-mono text-[11.5px] text-soft"><span class="text-pos">PS&gt;</span> iwr -useb https://christitus.com/win | iex</pre>
-            </div>
-            <button data-guide="setup" class="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-accent text-[12px] font-semibold text-white transition hover:bg-[#6384FF]">Buka panduan setup <i class="fa-solid fa-arrow-right text-[10px]"></i></button>
-          </section>
-        </div>
-      </aside>
-    </div>
-
-    <footer id="footer" class="mt-12 flex flex-col items-start justify-between gap-4 border-t border-line pt-6 text-[12px] text-sub sm:flex-row sm:items-center">
-      <div>
-        <p>Dikurasi oleh <span class="font-semibold text-white">Shoegaze</span> · <span class="font-mono">*gw update kalo inget aja</span></p>
-        <p class="mt-1 font-mono">Harga dapat berubah sewaktu-waktu · Perkiraan FPS Cyberpunk 2077 di 1080p</p>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <a href="https://wa.me/6285770038502?text=Halo%20Irzi%2C%20saya%20mau%20tanya%20soal%20Rekomendasi%20Laptop%20%2F%20ada%20link%20yang%20bermasalah." target="_blank" rel="noopener" class="inline-flex h-9 items-center gap-2 rounded-xl border border-line bg-surface px-3 font-semibold text-[#25D366] transition hover:border-[#25D366]/40 hover:bg-[#25D366]/10">
-          <i class="fa-brands fa-whatsapp text-sm"></i>0857-7003-8502
-        </a>
-        <a href="mailto:irzikhaerunuzulan@gmail.com?subject=Rekomendasi%20Laptop" class="inline-flex h-9 items-center gap-2 rounded-xl border border-line bg-surface px-3 font-semibold text-white transition hover:border-accent">
-          <i class="fa-solid fa-envelope text-sub"></i>Email
-        </a>
-      </div>
-    </footer>
-  </div>
-
-  <!-- Floating compare tray -->
-  <div id="compare-bar" class="pointer-events-none fixed inset-x-3 bottom-3 z-40 mx-auto max-w-2xl translate-y-[150%] opacity-0 transition duration-300 sm:bottom-5">
-    <div class="rounded-2xl border border-line bg-surface/90 p-2.5 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.9)] ring-1 ring-white/5 backdrop-blur-xl sm:flex sm:items-center sm:gap-3 sm:p-3">
-      <div id="compare-chips" class="no-scrollbar flex gap-1.5 overflow-x-auto sm:flex-1"></div>
-      <div class="mt-2 flex items-center gap-2 sm:mt-0">
-        <button id="compare-clear" class="h-11 rounded-xl px-3 text-[13px] font-semibold text-sub transition hover:bg-white/5 hover:text-white">Clear</button>
-        <button id="compare-open" class="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-5 text-[13px] font-bold text-white shadow-[0_10px_24px_-8px_rgba(79,117,255,0.9)] transition hover:bg-[#6384FF] active:scale-[0.98] sm:flex-none">
-          <i class="fa-solid fa-scale-balanced"></i>Bandingkan (<span id="compare-n">0</span>)
         </button>
       </div>
+      <div class="deck" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="log">
+      <p>Update terakhir <b data-updated></b></p>
+      <p><span class="k" id="n-all"></span> laptop dikurasi</p>
+      <p><span class="k" id="n-new"></span> <button data-new>laptop baru masuk</button></p>
+      <p><span class="k" id="n-trap"></span> <a href="#waspada">listing jebakan ditandai</a></p>
     </div>
   </div>
 
-  <!-- Compare modal -->
-  <div id="compare-modal" class="fixed inset-0 z-50 hidden flex-col bg-bg" role="dialog" aria-modal="true" aria-labelledby="cmp-title">
-    <div class="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-line px-4 sm:px-6">
-      <div class="min-w-0">
-        <h2 id="cmp-title" class="text-[16px] font-bold text-white">Bandingkan Laptop</h2>
-        <p class="truncate text-[11px] text-sub"><i class="fa-solid fa-crown mr-1 text-[#4ADE80]"></i>Hijau = terbaik di baris itu<span class="sm:hidden"> · geser →</span></p>
+  <section class="sec wrap" id="list">
+    <h2 class="sec-h">Daftar laptop</h2>
+    <div class="tools">
+      <div class="tools-row">
+        <div class="field"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="search" type="search" autocomplete="off" placeholder="Cari laptop" aria-label="Cari laptop, CPU, GPU"></div>
+        <div class="sel"><select id="sort" aria-label="Urutkan">
+          <option value="tier">Rekomendasi</option><option value="priceAsc">Harga termurah</option><option value="priceDesc">Harga termahal</option>
+          <option value="rating">Rating kuliah/kerja</option><option value="battery">Baterai terawet</option><option value="weight">Paling ringan</option><option value="gaming">Gaming terkuat</option>
+        </select><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></div>
       </div>
-      <button id="compare-close" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line text-white transition hover:bg-white/5" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
+      <div class="scroll-x"><div class="tabs" id="tabs" role="group" aria-label="Rentang harga"><span class="pill"></span></div></div>
+      <div class="scroll-x tiers" id="tiers" role="group" aria-label="Tier dan merek chip"></div>
     </div>
-    <div id="compare-scroll" class="min-h-0 flex-1 overflow-auto">
-      <table id="compare-table" class="w-full min-w-max border-separate border-spacing-0 text-left text-[13px]"></table>
+    <div class="status"><span id="result" class="num" aria-live="polite"></span><button class="link" id="reset" hidden>Reset filter</button></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden><strong id="empty-t"></strong><p id="empty-p"></p><button class="btn btn-line" id="empty-reset">Reset filter</button></div>
+  </section>
+
+  <section class="sec wrap" id="waspada">
+    <h2 class="sec-h">Listing yang jangan dipercaya mentah</h2>
+    <p class="sec-p">Harga termurah di judul Shopee sering bukan harga varian yang kamu mau. Dua ini kelihatan murah, tapi ada masalahnya.</p>
+    <div class="traps" id="traps"></div>
+  </section>
+
+  <section class="sec wrap">
+    <h2 class="sec-h">Kalau bingung pilih chip</h2>
+    <div class="chips">
+      <button data-find="225H"><strong>Core Ultra 5 225H</strong><span>Paling sesuai selera gw: Intel, kencang, murah. Cek varian 16GB-nya.</span><em>Lihat <svg class="i" aria-hidden="true"><use href="#i-right"/></svg></em></button>
+      <button data-find="AI 7 350"><strong>Ryzen AI 7 350</strong><span>Kandidat terkuat kedua, value bagus dan iGPU kencang. Listing Shopee-nya paling kotor, jadi teliti variannya.</span><em>Lihat <svg class="i" aria-hidden="true"><use href="#i-right"/></svg></em></button>
+      <button data-find="Lunar Lake"><strong>Core Ultra 226V dan 256V</strong><span>Paling irit di kubu Intel, tapi chip 2024 dan laptopnya kelas premium.</span><em>Lihat <svg class="i" aria-hidden="true"><use href="#i-right"/></svg></em></button>
+      <button data-find="255H"><strong>Core Ultra 7 255H</strong><span>Stretch pick di atas Rp15 jt untuk varian 8GB. Seri H kelas performa 28W, baterai bukan keunggulannya.</span><em>Lihat <svg class="i" aria-hidden="true"><use href="#i-right"/></svg></em></button>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="notes">
+      <div>
+        <h2>Sebelum checkout</h2>
+        <ul><li>Wajib asuransi dan packing kayu (±Rp80–100rb)</li><li>Rekam video unboxing dari paket tersegel</li><li>Hindari Axioo, Advan, Tecno, Infinix</li></ul>
+        <button class="btn btn-line" data-guide="tips">Baca tips lengkap</button>
+      </div>
+      <div>
+        <h2>Debloat Windows 1 baris</h2>
+        <div class="code"><div>PowerShell (Admin) <button data-copy="iwr -useb https://christitus.com/win | iex"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button></div><pre tabindex="0">iwr -useb https://christitus.com/win | iex</pre></div>
+        <button class="btn btn-line" data-guide="setup">Buka panduan setup</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><p>Dikurasi oleh <b>Shoegaze</b>, gw update kalo inget aja</p><p>Harga dapat berubah sewaktu-waktu. Perkiraan FPS Cyberpunk 2077 di 1080p.</p></div>
+    <div class="row">
+      <a class="btn btn-line" href="https://wa.me/6285770038502?text=Halo%20Irzi%2C%20saya%20mau%20tanya%20soal%20Rekomendasi%20Laptop%20%2F%20ada%20link%20yang%20bermasalah." target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg>0857-7003-8502</a>
+      <a class="btn btn-line" href="mailto:irzikhaerunuzulan@gmail.com?subject=Rekomendasi%20Laptop">Email</a>
     </div>
   </div>
+</footer>
 
-  <!-- Guide drawer -->
-  <div id="guide" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="guide-title">
-    <div id="guide-overlay" class="absolute inset-0 bg-black/60 opacity-0 backdrop-blur-sm transition-opacity duration-300"></div>
-    <aside id="guide-panel" class="absolute inset-y-0 right-0 flex w-full max-w-[480px] translate-x-full flex-col border-l border-line bg-bg shadow-2xl transition-transform duration-300">
-      <div class="shrink-0 border-b border-line px-5 pb-3 pt-4">
-        <div class="flex items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/15 text-accent"><i class="fa-solid fa-book-open text-sm"></i></span>
-            <div>
-              <h2 id="guide-title" class="text-[15px] font-bold text-white">Panduan Setup &amp; Tips Beli</h2>
-              <p class="font-mono text-[10px] text-sub">updated 11/11/2026</p>
-            </div>
-          </div>
-          <button id="guide-close" class="flex h-11 w-11 items-center justify-center rounded-xl border border-line text-white transition hover:bg-white/5" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-        <div role="tablist" class="mt-4 grid grid-cols-2 gap-1 rounded-xl border border-line bg-surface p-1 text-[13px] font-semibold">
-          <button role="tab" id="tab-tips" data-tab="tips" class="tab flex h-10 items-center justify-center gap-2 rounded-lg transition"><i class="fa-solid fa-cart-shopping text-[11px]"></i>Tips Beli</button>
-          <button role="tab" id="tab-setup" data-tab="setup" class="tab flex h-10 items-center justify-center gap-2 rounded-lg transition"><i class="fa-brands fa-windows text-[11px]"></i>Setup Windows</button>
-        </div>
-      </div>
-      <div class="min-h-0 flex-1 overflow-y-auto px-5 py-5">
-        <!-- Tips panel -->
-        <div id="panel-tips" class="space-y-3">
-          <article class="rounded-2xl border border-amber-400/25 bg-amber-400/[0.06] p-4">
-            <h3 class="flex items-center gap-2 text-[14px] font-bold text-white"><i class="fa-solid fa-box text-amber-300"></i>Packing &amp; Pengiriman</h3>
-            <ul class="mt-3 space-y-2.5 text-[13px] leading-snug text-soft">
-              <li class="flex gap-2.5"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300"></span><span>Beli online <b class="text-white">wajib asuransi</b> + minta <b class="text-white">packing kayu</b> (nambah Rp80–100rb).</span></li>
-              <li class="flex gap-2.5"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300"></span><span>Kirim pakai GoSend / GrabExpress? Nggak perlu packing kayu.</span></li>
-              <li class="flex gap-2.5"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300"></span><span>Sekalian checkout antigores layar.</span></li>
-            </ul>
-          </article>
-          <article class="rounded-2xl border border-line bg-surface p-4">
-            <div class="flex items-center justify-between">
-              <h3 class="flex items-center gap-2 text-[14px] font-bold text-white"><i class="fa-solid fa-video text-neg"></i>Checklist Video Unboxing</h3>
-              <span class="rounded-full bg-neg/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#F87171]">Wajib</span>
-            </div>
-            <ul id="unbox-list" class="mt-3 space-y-1">
-              <li><label class="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl px-2 hover:bg-white/[0.03]"><input type="checkbox" class="peer sr-only"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-[#3A4361] text-transparent transition peer-checked:border-pos peer-checked:bg-pos peer-checked:text-bg"><i class="fa-solid fa-check text-[10px]"></i></span><span class="text-[13px] text-soft peer-checked:text-sub peer-checked:line-through">Mulai rekam sebelum paket dibuka, resi terlihat jelas</span></label></li>
-              <li><label class="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl px-2 hover:bg-white/[0.03]"><input type="checkbox" class="peer sr-only"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-[#3A4361] text-transparent transition peer-checked:border-pos peer-checked:bg-pos peer-checked:text-bg"><i class="fa-solid fa-check text-[10px]"></i></span><span class="text-[13px] text-soft peer-checked:text-sub peer-checked:line-through">Cek segel dus &amp; nomor seri cocok dengan unit fisik</span></label></li>
-              <li><label class="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl px-2 hover:bg-white/[0.03]"><input type="checkbox" class="peer sr-only"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-[#3A4361] text-transparent transition peer-checked:border-pos peer-checked:bg-pos peer-checked:text-bg"><i class="fa-solid fa-check text-[10px]"></i></span><span class="text-[13px] text-soft peer-checked:text-sub peer-checked:line-through">Periksa fisik: lecet, kerapatan engsel, &amp; keyboard</span></label></li>
-              <li><label class="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl px-2 hover:bg-white/[0.03]"><input type="checkbox" class="peer sr-only"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-[#3A4361] text-transparent transition peer-checked:border-pos peer-checked:bg-pos peer-checked:text-bg"><i class="fa-solid fa-check text-[10px]"></i></span><span class="text-[13px] text-soft peer-checked:text-sub peer-checked:line-through">Nyalakan: cek dead pixel layar &amp; spesifikasi di Settings</span></label></li>
-            </ul>
-          </article>
-          <article class="rounded-2xl border border-neg/25 bg-neg/[0.05] p-4">
-            <h3 class="flex items-center gap-2 text-[14px] font-bold text-white"><i class="fa-solid fa-ban text-neg"></i>Brand yang Dihindari</h3>
-            <p class="mt-2 text-[13px] leading-snug text-soft">Hindari brand lokal atau brand yang bukan spesialis laptop — after-sales &amp; urusan garansinya belum terjamin.</p>
-            <div class="mt-3 flex flex-wrap gap-1.5">
-              <span class="rounded-lg border border-neg/30 bg-bg/60 px-2.5 py-1 text-[12px] font-semibold text-[#F87171] line-through decoration-neg/60">Axioo</span>
-              <span class="rounded-lg border border-neg/30 bg-bg/60 px-2.5 py-1 text-[12px] font-semibold text-[#F87171] line-through decoration-neg/60">Advan</span>
-              <span class="rounded-lg border border-neg/30 bg-bg/60 px-2.5 py-1 text-[12px] font-semibold text-[#F87171] line-through decoration-neg/60">Tecno</span>
-              <span class="rounded-lg border border-neg/30 bg-bg/60 px-2.5 py-1 text-[12px] font-semibold text-[#F87171] line-through decoration-neg/60">Infinix</span>
-            </div>
-          </article>
-          <article class="rounded-2xl border border-accent/30 bg-accent/[0.06] p-4">
-            <h3 class="flex items-center gap-2 text-[14px] font-bold text-white"><i class="fa-solid fa-tags text-accent"></i>Soal Harga Laptop</h3>
-            <ul class="mt-3 space-y-2.5 text-[13px] leading-snug text-soft">
-              <li class="flex gap-2.5"><i class="fa-solid fa-ticket mt-0.5 text-[12px] text-[#93A9FF]"></i><span>Andelin voucher Shopee atau beli pas tanggal kembar (10.10, 11.11, 12.12).</span></li>
-              <li class="flex gap-2.5"><i class="fa-solid fa-arrow-trend-up mt-0.5 text-[12px] text-[#F87171]"></i><span>Harga RAM &amp; SSD gak bakal turun karena perusahaan AI masih bakar duit. Kalo ada dana <b class="text-white">beli sekarang juga</b>.</span></li>
-            </ul>
-          </article>
-        </div>
+<div class="tray" id="tray" role="region" aria-label="Perbandingan laptop">
+  <div class="slots" id="slots"></div>
+  <button class="btn btn-line" id="cmp-clear">Hapus</button>
+  <button class="btn btn-main" id="cmp-go">Bandingkan</button>
+</div>
 
-        <!-- Setup panel -->
-        <div id="panel-setup" class="hidden space-y-3">
-          <div class="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 font-mono text-[11px] text-sub">
-            <i class="fa-regular fa-clock text-accent"></i>±30 menit · Windows 11 · 4 langkah
-          </div>
-          <article class="rounded-2xl border border-line bg-surface p-4">
-            <div class="flex gap-3">
-              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/15 font-mono text-[13px] font-bold text-[#93A9FF]">01</span>
-              <div class="min-w-0 flex-1">
-                <h3 class="text-[14px] font-bold text-white">Hapus bloatware &amp; antivirus bawaan</h3>
-                <ul class="mt-2 space-y-1.5 text-[13px] leading-snug text-soft">
-                  <li>Buka <span class="rounded bg-bg px-1.5 py-0.5 font-mono text-[11.5px] text-white">Settings &gt; Apps &gt; Installed apps</span></li>
-                  <li>Cari dan <b class="text-white">Uninstall McAfee</b> atau antivirus trial lainnya. Windows Defender bawaan sudah sangat aman dan ringan.</li>
-                </ul>
-              </div>
-            </div>
-          </article>
-          <article class="rounded-2xl border border-accent/30 bg-surface p-4 shadow-[0_0_0_1px_rgba(79,117,255,0.08)]">
-            <div class="flex gap-3">
-              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent font-mono text-[13px] font-bold text-white">02</span>
-              <div class="min-w-0 flex-1">
-                <h3 class="text-[14px] font-bold text-white">Debloat Windows · Chris Titus Tool</h3>
-                <ul class="mt-2 space-y-1.5 text-[13px] leading-snug text-soft">
-                  <li class="flex gap-2"><i class="fa-solid fa-circle-exclamation mt-0.5 text-[12px] text-amber-300"></i>Pastikan Windows dan driver sudah ter-update lebih dulu.</li>
-                  <li>Klik kanan logo Start &gt; pilih <b class="text-white">Terminal (Admin)</b> atau PowerShell (Admin):</li>
-                </ul>
-                <div class="mt-3 overflow-hidden rounded-xl border border-line bg-bg">
-                  <div class="flex items-center justify-between border-b border-line px-3 py-1">
-                    <span class="font-mono text-[10px] text-sub">PowerShell (Admin)</span>
-                    <button data-copy="iwr -useb https://christitus.com/win | iex" class="copy-btn flex h-8 items-center gap-1.5 rounded-md px-2 text-[11px] font-semibold text-sub transition hover:bg-white/5 hover:text-white"><i class="fa-regular fa-copy"></i><span class="lbl">Copy</span></button>
-                  </div>
-                  <pre class="no-scrollbar overflow-x-auto px-3 py-3 font-mono text-[12.5px] text-soft"><span class="text-pos">PS&gt;</span> iwr -useb https://christitus.com/win | iex</pre>
-                </div>
-                <p class="mt-3 text-[13px] text-soft">Masuk tab <b class="text-white">Tweaks</b> &gt; pilih preset <b class="text-white">Desktop</b> &gt; klik <b class="text-white">Run Tweaks</b>.</p>
-                <a href="https://youtu.be/LF4WZQCpx1A?si=9i_7HUDQOyr6faof" target="_blank" rel="noopener" class="mt-2 inline-flex h-9 items-center gap-2 rounded-lg border border-line px-3 text-[12px] font-semibold text-white transition hover:border-[#3A4361]"><i class="fa-brands fa-youtube text-[#FF4D4D]"></i>Tonton video panduan</a>
-              </div>
-            </div>
-          </article>
-          <article class="rounded-2xl border border-line bg-surface p-4">
-            <div class="flex gap-3">
-              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/15 font-mono text-[13px] font-bold text-[#93A9FF]">03</span>
-              <div class="min-w-0 flex-1">
-                <h3 class="text-[14px] font-bold text-white">Install aplikasi dasar &amp; AIO Runtimes</h3>
-                <p class="mt-2 text-[13px] leading-snug text-soft">Centang browser, media player, Zoom, dan software wajib lain agar ter-install otomatis di background.</p>
-                <div class="mt-3 grid grid-cols-1 gap-2">
-                  <a href="https://ninite.com" target="_blank" rel="noopener" class="flex h-11 items-center justify-between rounded-xl border border-line bg-bg px-3 text-[13px] font-semibold text-white transition hover:border-accent/50"><span class="flex items-center gap-2"><i class="fa-solid fa-box-open text-pos"></i>ninite.com</span><i class="fa-solid fa-arrow-up-right-from-square text-[11px] text-sub"></i></a>
-                  <a href="https://github.com/BloopSmasher/All-in-One-Runtime-Installer/releases" target="_blank" rel="noopener" class="flex min-h-[44px] items-center justify-between gap-2 rounded-xl border border-line bg-bg px-3 py-2 text-[13px] font-semibold text-white transition hover:border-accent/50"><span class="flex min-w-0 items-center gap-2"><i class="fa-brands fa-github text-white"></i><span class="min-w-0"><span class="block">AIO Runtime Installer (GitHub)</span><span class="block truncate text-[11px] font-medium text-sub">Visual C++ · .NET Frameworks &amp; SDKs LTS · DirectX</span></span></span><i class="fa-solid fa-arrow-up-right-from-square text-[11px] text-sub"></i></a>
-                </div>
-              </div>
-            </div>
-          </article>
-          <article class="rounded-2xl border border-line bg-surface p-4">
-            <div class="flex gap-3">
-              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/15 font-mono text-[13px] font-bold text-[#93A9FF]">04</span>
-              <div class="min-w-0 flex-1">
-                <h3 class="text-[14px] font-bold text-white">Software Wajib (Pilihan Terbaik)</h3>
-                <div class="mt-3 grid grid-cols-2 gap-2">
-                  <a href="https://helium.computer" target="_blank" rel="noopener" class="group rounded-xl border border-line bg-bg p-3 transition hover:border-accent/50"><span class="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-400/10 text-sky-300"><i class="fa-solid fa-globe text-sm"></i></span><p class="mt-2 text-[13px] font-semibold text-white">Helium</p><p class="text-[11px] text-sub">Browser cepat &amp; modern</p></a>
-                  <a href="https://misterdownloadmanager.com/" target="_blank" rel="noopener" class="group rounded-xl border border-line bg-bg p-3 transition hover:border-accent/50"><span class="flex h-8 w-8 items-center justify-center rounded-lg bg-pos/10 text-[#4ADE80]"><i class="fa-solid fa-download text-sm"></i></span><p class="mt-2 text-[13px] font-semibold text-white">Mister Download</p><p class="text-[11px] text-sub">Download manager</p></a>
-                  <a href="https://github.com/M2Team/NanaZip" target="_blank" rel="noopener" class="group rounded-xl border border-line bg-bg p-3 transition hover:border-accent/50"><span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-400/10 text-amber-300"><i class="fa-solid fa-file-zipper text-sm"></i></span><p class="mt-2 text-[13px] font-semibold text-white">NanaZip</p><p class="text-[11px] text-sub">Pengganti WinRAR Win11</p></a>
-                  <a href="https://getartcraft.com/apps" target="_blank" rel="noopener" class="group rounded-xl border border-line bg-bg p-3 transition hover:border-accent/50"><span class="flex h-8 w-8 items-center justify-center rounded-lg bg-fuchsia-400/10 text-fuchsia-300"><i class="fa-solid fa-pen-ruler text-sm"></i></span><p class="mt-2 text-[13px] font-semibold text-white">Artcraft</p><p class="text-[11px] text-sub">PDF &amp; Document suite</p></a>
-                </div>
-              </div>
-            </div>
-          </article>
-          <div class="flex items-center gap-3 rounded-2xl border border-pos/25 bg-pos/[0.06] p-4">
-            <i class="fa-solid fa-circle-check text-lg text-pos"></i>
-            <p class="text-[13px] text-soft"><b class="text-white">Selesai.</b> Laptop siap tempur — tinggal install tools kuliah &amp; dev favoritmu.</p>
-          </div>
-        </div>
-      </div>
-    </aside>
+<dialog class="sheet" id="detail" aria-labelledby="d-title"></dialog>
+
+<dialog class="full" id="compare" aria-labelledby="c-title">
+  <div class="d-head"><h2 id="c-title">Bandingkan laptop</h2><button class="icon-btn" data-close aria-label="Tutup"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="cmp-scroll"><table class="cmp-t" id="cmp-table"></table></div>
+</dialog>
+
+<dialog class="drawer" id="guide" aria-labelledby="g-title">
+  <div class="d-head"><h2 id="g-title">Panduan setup dan tips beli</h2><button class="icon-btn" data-close aria-label="Tutup"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="g-body">
+    <div class="tabs" id="g-tabs" role="tablist"><span class="pill"></span><button role="tab" id="tab-tips" data-tab="tips" aria-controls="panel-tips">Tips beli</button><button role="tab" id="tab-setup" data-tab="setup" aria-controls="panel-setup">Setup Windows</button></div>
+    <div id="panel-tips" role="tabpanel" aria-labelledby="tab-tips">
+      <article><h3>Packing dan pengiriman</h3><ul>
+        <li>Beli online <b>wajib asuransi</b> dan minta <b>packing kayu</b> (nambah Rp80–100rb).</li>
+        <li>Kirim pakai GoSend atau GrabExpress? Nggak perlu packing kayu.</li>
+        <li>Sekalian checkout antigores layar.</li></ul></article>
+      <article><h3>Checklist video unboxing (wajib)</h3><ul>
+        <li><label class="check"><input type="checkbox">Mulai rekam sebelum paket dibuka, resi terlihat jelas</label></li>
+        <li><label class="check"><input type="checkbox">Cek segel dus dan nomor seri cocok dengan unit fisik</label></li>
+        <li><label class="check"><input type="checkbox">Periksa fisik: lecet, kerapatan engsel, keyboard</label></li>
+        <li><label class="check"><input type="checkbox">Nyalakan: cek dead pixel layar dan spesifikasi di Settings</label></li></ul></article>
+      <article><h3>Brand yang dihindari</h3><p><b>Axioo, Advan, Tecno, Infinix.</b> Hindari brand lokal atau brand yang bukan spesialis laptop, after-sales dan urusan garansinya belum terjamin.</p></article>
+      <article><h3>Soal harga laptop</h3><ul>
+        <li>Andelin voucher Shopee atau beli pas tanggal kembar (10.10, 11.11, 12.12).</li>
+        <li>Harga RAM dan SSD gak bakal turun karena perusahaan AI masih bakar duit. Kalo ada dana <b>beli sekarang juga</b>.</li></ul></article>
+    </div>
+    <div id="panel-setup" role="tabpanel" aria-labelledby="tab-setup" hidden>
+      <article><h3>1. Hapus bloatware dan antivirus bawaan</h3><ul>
+        <li>Buka <span class="path">Settings &gt; Apps &gt; Installed apps</span></li>
+        <li>Cari dan <b>uninstall McAfee</b> atau antivirus trial lainnya. Windows Defender bawaan sudah sangat aman dan ringan.</li></ul></article>
+      <article><h3>2. Debloat Windows, Chris Titus Tool</h3><ul>
+        <li>Pastikan Windows dan driver sudah ter-update lebih dulu.</li>
+        <li>Klik kanan logo Start, pilih <b>Terminal (Admin)</b> atau PowerShell (Admin), lalu jalankan:</li></ul>
+        <div class="code"><div>PowerShell (Admin) <button data-copy="iwr -useb https://christitus.com/win | iex"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button></div><pre tabindex="0">iwr -useb https://christitus.com/win | iex</pre></div>
+        <p>Masuk tab <b>Tweaks</b>, pilih preset <b>Desktop</b>, klik <b>Run Tweaks</b>.</p>
+        <a class="btn btn-line" href="https://youtu.be/LF4WZQCpx1A?si=9i_7HUDQOyr6faof" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Tonton video panduan</a></article>
+      <article><h3>3. Install aplikasi dasar dan AIO Runtimes</h3>
+        <p>Centang browser, media player, Zoom, dan software wajib lain agar ter-install otomatis di background.</p>
+        <div class="apps"><a class="app" href="https://ninite.com" target="_blank" rel="noopener"><b>Ninite</b>Install banyak aplikasi sekaligus</a>
+        <a class="app" href="https://github.com/BloopSmasher/All-in-One-Runtime-Installer/releases" target="_blank" rel="noopener"><b>AIO Runtime</b>Visual C++, .NET, DirectX</a></div></article>
+      <article><h3>4. Software wajib</h3><div class="apps">
+        <a class="app" href="https://helium.computer" target="_blank" rel="noopener"><b>Helium</b>Browser cepat dan modern</a>
+        <a class="app" href="https://misterdownloadmanager.com/" target="_blank" rel="noopener"><b>Mister Download</b>Download manager</a>
+        <a class="app" href="https://github.com/M2Team/NanaZip" target="_blank" rel="noopener"><b>NanaZip</b>Pengganti WinRAR Win11</a>
+        <a class="app" href="https://getartcraft.com/apps" target="_blank" rel="noopener"><b>Artcraft</b>PDF dan document suite</a></div></article>
+    </div>
   </div>
+</dialog>
 
-  <!-- Toast -->
-  <div id="toast" role="status" aria-live="polite" class="pointer-events-none fixed left-1/2 top-20 z-[60] flex max-w-[92%] -translate-x-1/2 -translate-y-3 items-center gap-2 rounded-xl border border-line bg-raised px-3.5 py-2.5 text-[13px] font-medium text-white opacity-0 shadow-2xl transition duration-300">
-    <i id="toast-icon" class="fa-solid fa-circle-check text-pos"></i><span id="toast-text"></span>
-  </div>
+<div class="toast" id="toast" role="status" popover="manual"></div>
 
-  <script>
-    // 22 Database Laptop Lengkap
-    const RAW_DATA = [
-      ["A","a1","Dell 14 Plus 2in1","Intel Ultra 256V","Intel Arc Graphics","16GB DDR5","1TB SSD",[14,18],14.3,5,3,1,"2-in-1 layar sentuh 360° + stylus|Lunar Lake efisien, NPU 47 TOPS|Cyberpunk 45–60 FPS (low/med + XeSS)|Aluminium kokoh, port lengkap (TB4, HDMI 2.1)","RAM soldered, tidak bisa upgrade|Berat ~1,55–1,6 kg|Layar IPS 60Hz, bukan OLED","1685452569.50962780226 1811457459.56913429232 1830180343.49012755089","https://www.laptopmag.com/laptops/windows-laptops/dell-14-plus-2-in-1-intel-review",1.6,"l",""],
-      ["A","a2","ASUS Expertbook P3 G1 P3406CCAP","Intel Ultra 7 255H","Intel Arc Graphics","8GB DDR5","512GB SSD",[15,20],14.8,5,3,4,"Core Ultra 7 255H kencang & efisien|MIL-STD-810H, keyboard tahan cipratan|Port super lengkap termasuk LAN RJ45|Bisa upgrade: 2 slot RAM & 2 slot SSD","RAM cuma 8GB, upgrade ±Rp1,5jt|Cyberpunk 35–50 FPS hanya setelah RAM 16GB dual-channel|Layar standar bisnis (45% NTSC), desain membosankan","1530871035.44865059384","https://youtu.be/ho0x96_uM3U https://youtube.com/shorts/REEDHBdA6Tk https://www.youtube.com/watch?v=Uj08il8GMLw",1.43,"u","u"],
-      ["A","a3","DELL Pro 13 Plus","Ryzen 7 250","AMD Radeon Graphics","16GB DDR5","512GB SSD",[7,9],14.8,3,3,5,"Ultrabook 13,3″ sangat ringan (~1,23–1,35 kg)|Ryzen 7 250 kencang, RAM 16GB|Build kokoh, layar 16:10 anti-glare|Cyberpunk 30–40 FPS (FSR)","RAM soldered|Layar 13,3″ terasa kecil untuk multi-window","217781231.47800625609","https://laptopmedia.com/laptop-specs/dell-pro-13-plus-25/specs/",1.3,"l",""],
-      ["A","a4","ASUS Vivobook S14 M3407KA OLED","AMD Ryzen AI 7 350","AMD Radeon Graphics","16GB DDR5","1TB SSD",[10,12],14.8,5,3,1,"Layar OLED 14″ 100% DCI-P3, HDR 600|Ryzen AI 7 350, NPU 50 TOPS|Baterai 70Wh, 12+ jam, bodi ~1,40 kg MIL-STD|Cyberpunk 35–50 FPS (FSR)","RAM sebagian soldered|OLED glossy, waspada burn-in|Refresh rate 60Hz","226511544.44517248262","https://youtu.be/eNeSQUEUNF8",1.4,"l",""],
-      ["A","a5","ASUS Zenbook 14 OLED UM3406KA","Ryzen 7 8840HS","AMD Radeon Graphics","16GB DDR5","512GB SSD",[8,12],15.9,5,3,2,"OLED 14″ premium, HDR 600 nits|Tipis 1,49 cm, ~1,20 kg, aluminium MIL-STD|Baterai jumbo 75Wh, 12+ jam|Audio Harman Kardon, kamera IR; Cyberpunk 35–50 FPS","RAM soldered|OLED glossy, rawan burn-in|Hanya 1 slot SSD M.2","1685452569.44276844952 757795871.24481450408","https://youtu.be/3R35xcRWSco",1.2,"l","u"],
-      ["A","a6","ASUS Vivobook 14 Flip TP3407SA","Intel Core Ultra 7 256V","Intel Arc Graphics","16GB DDR5","1TB SSD",[14,18],16.1,4,3,5,"2-in-1 layar sentuh 360° + stylus|Lunar Lake hemat daya, NPU 47 TOPS|Arc 140V: Cyberpunk 45–60 FPS|Charger Type-C 65W ringkas","RAM soldered|Layar IPS 60Hz, bukan OLED|Berat ~1,5–1,6 kg","1830180343.26244863912","https://www.youtube.com/watch?v=068bnGkm3Z8",1.55,"l",""],
-      ["A","a7","Lenovo Ideapad 5 2in1 14","AMD Ryzen AI 7 350","AMD Radeon Graphics","16GB DDR5","1TB SSD",[10,12],16.2,3,4,5,"2-in-1 sentuh 360°, opsi Lenovo Digital Pen 2|Ryzen AI 7 350 + Radeon 860M, Cyberpunk 35–50 FPS|Rapid Charge: 15 menit ≈ 2 jam pemakaian|Speaker stereo Dolby, privacy shutter","RAM soldered|Bodi campuran aluminium & plastik|Layar 300 nits 45% NTSC; USB-C tanpa USB4, HDMI 1.4b","1830180343.47311119836","https://www.youtube.com/watch?v=WyLD2zziruE&t=194s",1.55,"l",""],
-      ["A","a8","Lenovo Ideapad Slim 3 14 Ultra 7 355","Intel Ultra 7 355","Intel Arc Graphics","16GB DDR5","512GB SSD",[16,20],16.4,5,3,2,"RAM 16GB LPDDR5x dual-channel, siap pakai|Core Ultra 7 + NPU, Cyberpunk 30–45 FPS|Layar 14″ WUXGA 16:10, ~1,37 kg|Charger 65W Rapid Charge Boost","RAM soldered|Bodi plastik|Single-fan, bisa hangat saat game lama","405763687.47815184415","https://youtu.be/e-1LwqALcqQ",1.37,"l",""],
-      ["A","a9","HP Victus 15 (RTX 4050)","AMD Ryzen 7 7445HS","RTX 4050","16GB DDR5","512GB SSD",[4,5],16.8,3,5,4,"Ryzen 7 7445HS + RTX 4050 6GB (DLSS 3)|Cyberpunk 60–85+ FPS (High/Ultra + DLSS)|Layar 144Hz, dual-fan, RAM bisa upgrade|HDMI 2.1, LAN, numpad","Baterai 3–5 jam, charger besar (butuh colokan bagus)|Layar 45% NTSC, kurang cocok desain/editing|Tebal & berat ~2,29 kg, hanya 1 slot SSD","1830180343.48661123644","https://www.youtube.com/watch?v=y51zax6OIF4",2.29,"u","u"],
-      ["A","a10","HP Victus 15 AI (RTX 5050)","AMD Ryzen AI 5 340","RTX 5050","16GB DDR5","512GB SSD",[4,5],17.5,3,5,4,"Ryzen AI 5 340 + RTX 5050 8GB GDDR7|Cyberpunk 70–95+ FPS (Ultra + DLSS 4)|Layar 144Hz, dual-fan, DTS:X Ultra|SSD PCIe Gen4, RAM bisa upgrade","Baterai 70Wh ±3–5 jam, charger 200W|Layar 45% NTSC, 250–300 nits|Berat ~2,29 kg, hanya 1 slot SSD","1822875370.58168554283 1606364406.40284891744","https://youtube.com/shorts/NI7SPOjc_qQ",2.29,"u","u"],
-      ["B","b1","MSI Modern A14 AI+","Ryzen AI 5 330","AMD Radeon Graphics","8GB DDR5","512GB SSD",[7,10],10.6,4,2,4,"Copilot+ PC (NPU 50 TOPS) paling murah|RAM tidak soldered, 2 slot SODIMM|~1,40 kg, port lengkap + LAN|Cyberpunk 30–38 FPS setelah RAM 16GB dual-channel","RAM cuma 8GB single-channel, wajib upgrade|Baterai 46,8Wh|Layar 14″ FHD 45% NTSC, 16:9","186184847.42834934611","https://www.facebook.com/gadgetpilipinas/videos/1590041115983905/",1.4,"u",""],
-      ["B","b2","HP OmniBook 3 15","Ryzen AI 5 330","AMD Radeon Graphics","16GB DDR5","512GB SSD",[7,10],11.0,4,3,4,"Ryzen AI 5 330 hemat daya, NPU Copilot+|RAM 16GB dual-channel SODIMM, bisa upgrade|Layar 15,6″ 1920x1200 anti-glare + FreeSync|Numpad, baterai 9+ jam, charger USB-C 65W","Bodi plastik|15,6″ ~1,70 kg, agak besar|Warna layar standar (~62,5% sRGB)","1411036600.53418097311 1830180343.53967999525 1127285855.45259523537","https://www.youtube.com/shorts/PzjWCblDuKc",1.7,"u","u"],
-      ["B","b3","MSI Modern A14 F2HMG AI","Ryzen 7 250","AMD Radeon Graphics","8GB DDR5","512GB SSD",[7,10],11.4,4,2,4,"Ryzen 7 250 8-core/16-thread kencang|RAM tidak soldered, bisa sampai 64GB|~1,40 kg, tombol Copilot, port lengkap + LAN|Cyberpunk 30–42 FPS jika RAM 16GB","RAM cuma 8GB, perlu biaya upgrade|Baterai 46,8Wh|Layar 45% NTSC","186184847.45562674500","https://www.youtube.com/shorts/wTpWWLesFNw",1.4,"u",""],
-      ["B","b4","Dell 14 DC14255","AMD Ryzen AI 5 330","AMD Radeon Graphics","16GB DDR5","512GB SSD",[7,10],11.9,5,3,1,"RAM 16GB + SSD 512GB di harga Rp11 jutaan|Layar 14″ WUXGA 16:10 anti-glare|Build kokoh Dell, ExpressCharge|Cyberpunk 30–40 FPS (FSR)","Opsi upgrade RAM terbatas (sebagian soldered)|Desain konservatif","1647771941.43434203495","https://www.youtube.com/watch?v=qALM7AzLPGY",1.54,"u","u"],
-      ["B","b5","Dell 14 Plus 2in1 Touchscreen","AMD Ryzen AI 5 340","AMD Radeon Graphics","8GB DDR5","512GB SSD",[7,10],12.5,4,3,2,"2-in-1 layar sentuh 360° 14″|Ryzen AI 5 340 hemat daya + NPU|Build kokoh, terkesan premium khas Dell Plus|SSD 512GB NVMe responsif","RAM cuma 8GB, harus upgrade|Cyberpunk hanya 20–30 FPS karena RAM 8GB mencekik iGPU|Layar glossy memantulkan bayangan|Tanpa GPU diskrit, tidak cocok rendering berat","1811457459.52609612026","https://www.xda-developers.com/review-dell-14-plus-2in1-2025/",1.59,"l","u"],
-      ["B","b6","Lenovo Ideapad Slim 3 15","AMD Ryzen 7 8840HS","AMD Radeon Graphics","16GB DDR5","512GB SSD",[5,8],12.5,5,4,1,"Ryzen 8840HS + Radeon 780M, iGPU terkencang di kelasnya|Cyberpunk 35–50 FPS (FSR)|Layar 15,6″ lega + numpad|Privacy shutter, fingerprint, Rapid Charge","RAM sebagian soldered|Bodi plastik, ~1,62–1,70 kg|Layar 45% NTSC, kurang cocok desain","1622863032.44422626169 1830180343.45714690943","https://youtube.com/shorts/W2bTvv-gPjg",1.66,"l",""],
-      ["B","b7","Acer Swift Lite 14 SFL14","AMD Ryzen 7 260H","AMD Radeon Graphics","16GB DDR5","512GB SSD",[7,10],12.5,4,3,4,"Super ringan ~990 gram, aluminium|Ryzen 7 260H 8-core/16-thread|Layar 14″ WUXGA 100% sRGB|Cyberpunk 30–42 FPS (FSR)","RAM soldered|Baterai 50Wh standar|USB-C tanpa USB4/TB4","1640101372.56759608585 1274014683.43431146946","https://www.youtube.com/shorts/7K6uZyBuk5c",0.99,"l",""],
-      ["B","b8","ASUS Expertbook P3 PM3406CKA","Ryzen AI 5 330","AMD Radeon Graphics","16GB DDR5","512GB SSD",[7,10],12.6,5,3,2,"MIL-STD-810H, keyboard tahan cipratan, keamanan lengkap|2 slot RAM (hingga 64GB) + 2 slot SSD|Baterai 70Wh, layar 14″ WQXGA 100% sRGB|Port LAN RJ45, HDMI 2.1","Desain formal dan kaku","148017040.20113572674","https://www.youtube.com/shorts/Wi7YlxV3d2M",1.48,"u","u"],
-      ["B","b9","Dell 16 DC16255","AMD Ryzen 7 250","AMD Radeon Graphics","16GB DDR5","1TB SSD",[7,9],13.0,5,3,2,"Layar sentuh 16″ WUXGA 16:10 lega|Ryzen 7 250, RAM 16GB, SSD 1TB|Build kokoh, numpad, ExpressCharge|Cyberpunk 30–42 FPS (FSR)","Berat ~1,87–1,98 kg|Layar glossy memantulkan cahaya|Refresh rate 60Hz","1822812692.50865654602 757795871.53715874435 1830180343.56767862050 1127285855.40557460844","https://laptopmedia.com/series/dell-16-dc16255-dc16256/",1.93,"u","u"],
-      ["B","b10","Acer Aspire 14 AI Touch A14-61MT","AMD Ryzen AI 5 330","AMD Radeon Graphics","16GB DDR5","512GB SSD",[7,10],13.0,5,3,2,"Layar sentuh 14″ WUXGA 100% sRGB|2x USB4 + Wi-Fi 6E|NPU 50 TOPS, baterai 65Wh|Cyberpunk 30–40 FPS (FSR)","RAM soldered|Bodi plastik, tidak semewah seri Swift","78730497.6613394476","https://www.facebook.com/watch/?v=2469610556830236",1.26,"l",""],
-      ["B","b11","HP OmniBook 5 16","AMD Ryzen AI 7 350","Radeon 860M","16GB DDR5","512GB SSD",[10,10],13.1,5,4,1,"Ryzen AI 7 350 + Radeon 860M, Cyberpunk 35–50 FPS|Layar 16″ WUXGA anti-glare + FreeSync|Bodi aluminium, baterai 59Wh ±10+ jam|Numpad, tombol Copilot, 2x USB-C","RAM soldered|16″ ~1,80 kg, agak besar|Layar ~62,5% sRGB, kurang untuk editing warna","1127285855.47459843896","https://www.youtube.com/shorts/a60ipLrsofM",1.8,"l","u"],
-      ["C","c1","Dell Pro 14 Essential PV14255","RYZEN 5 220","AMD Radeon Graphics","8GB DDR5","512GB SSD",[7,10],8.8,4,2,3,"Paling terjangkau di lini bisnis Dell|Ryzen 5 220 efisien untuk kerja harian|Layar 14″ WUXGA 16:10 tajam|Bodi kokoh, ExpressCharge","OS DOS, Windows/Office install sendiri|RAM cuma 8GB, disarankan upgrade|Tanpa backlit & fingerprint","1127429539.48812816602","https://www.youtube.com/watch?v=opznxD0PoHY",1.54,"u","u"]
-    ];
-
-    const CAT_MAP = { A: 'high', B: 'mid', C: 'low' };
-    const CATS = { high: '14–18jt', mid: '10–13jt', low: '5–8jt' };
-
-    const LAPTOPS = RAW_DATA.map(d => {
-      const prosList = d[12].split('|');
-      const consList = d[13].split('|');
-      return {
-        id: d[1],
-        name: d[2],
-        short: d[2].split(' ')[0] + ' ' + (d[2].split(' ')[1] || ''),
-        cat: CAT_MAP[d[0]],
-        price: Math.round(d[8] * 1000000),
-        tier: d[11],
-        verdict: prosList[0] || 'Laptop pilihan rekomendasi.',
-        cpu: d[3],
-        gpu: d[4],
-        ram: d[5],
-        ramUp: d[17] === 'u',
-        ramTip: d[17] === 'u' ? 'RAM SO-DIMM, bisa di-upgrade' : 'RAM Soldered on-board, tidak bisa di-upgrade',
-        ssd: d[6],
-        ssdUp: d[18] === 'u',
-        ssdTip: d[18] === 'u' ? 'Slot SSD M.2 bisa di-upgrade' : 'Slot bawaan fix/terbatas',
-        batLight: d[7][1] || d[7][0],
-        batHeavy: Math.max(1.5, Math.round((d[7][0] * 0.45) * 10) / 10),
-        weight: d[16] || 1.5,
-        kuliah: d[9],
-        gaming: d[10],
-        pros: prosList,
-        cons: consList,
-        shopee: d[14],
-        review: d[15]
-      };
-    });
-
-    const TIERS = {
-      1: { label: 'Instant Buy', icon: 'fa-bolt', cls: 'border-pos/30 bg-pos/10 text-[#4ADE80]' },
-      2: { label: 'My Top Pick', icon: 'fa-star', cls: 'border-accent/40 bg-accent/15 text-[#93A9FF]' },
-      3: { label: 'Best Value', icon: 'fa-tag', cls: 'border-cyan-400/30 bg-cyan-400/10 text-cyan-300' },
-      4: { label: 'Honorable Mention', icon: 'fa-award', cls: 'border-amber-400/30 bg-amber-400/10 text-amber-300' },
-      5: { label: 'Overpriced', icon: 'fa-triangle-exclamation', cls: 'border-neg/30 bg-neg/10 text-[#F87171]' }
-    };
-
-    const SORTS = [
-      ['tier', 'Rekomendasi', 'fa-ranking-star'],
-      ['priceAsc', 'Harga termurah', 'fa-arrow-up-1-9'],
-      ['priceDesc', 'Harga termahal', 'fa-arrow-down-9-1'],
-      ['rating', 'Rating kuliah/kerja', 'fa-graduation-cap'],
-      ['battery', 'Baterai terawet', 'fa-battery-full'],
-      ['gaming', 'Gaming terkuat', 'fa-gamepad']
-    ];
-
-    const SORT_FN = {
-      tier: (a,b) => a.tier - b.tier || a.price - b.price,
-      priceAsc: (a,b) => a.price - b.price,
-      priceDesc: (a,b) => b.price - a.price,
-      rating: (a,b) => b.kuliah - a.kuliah || a.tier - b.tier,
-      battery: (a,b) => b.batLight - a.batLight,
-      gaming: (a,b) => b.gaming - a.gaming || a.tier - b.tier
-    };
-
-    const getStoredWish = () => {
-      try { return new Set(JSON.parse(localStorage.getItem('wl') || '[]')); } catch(e) { return new Set(); }
-    };
-    const setStoredWish = s => {
-      try { localStorage.setItem('wl', JSON.stringify([...s])); } catch(e) {}
-    };
-
-    const state = {
-      cat: 'all',
-      q: '',
-      sort: 'tier',
-      top: false,
-      wish: getStoredWish(),
-      cmp: [],
-      open: new Set(),
-      pop: null
-    };
-
-    const $ = id => document.getElementById(id);
-    const rp = n => 'Rp' + n.toLocaleString('id-ID');
-    const byId = id => LAPTOPS.find(l => l.id === id);
-
-    function handleImgFallback(img) {
-      const exts = ['jpg', 'png', 'webp'];
-      const cur = +(img.dataset.extIdx || 0);
-      if (cur < 2) {
-        img.dataset.extIdx = cur + 1;
-        img.src = `images/${img.dataset.id}.${exts[cur + 1]}`;
-      } else {
-        const ph = img.closest('.img-wrap');
-        if (ph) ph.remove();
-      }
-    }
-
-    function batInfo(h) {
-      if (h >= 12) return { label: 'Sangat Awet', text: 'text-[#4ADE80]', bar: 'bg-pos' };
-      if (h >= 9) return { label: 'Awet', text: 'text-[#4ADE80]', bar: 'bg-pos' };
-      if (h >= 6) return { label: 'Cukup', text: 'text-amber-300', bar: 'bg-amber-400' };
-      return { label: 'Boros', text: 'text-[#F87171]', bar: 'bg-neg' };
-    }
-
-    function weightInfo(w) {
-      if (w < 1.5) return { label: 'Ringan', text: 'text-[#4ADE80]', dot: 'bg-pos' };
-      if (w <= 2) return { label: 'Sedang', text: 'text-amber-300', dot: 'bg-amber-400' };
-      return { label: 'Berat', text: 'text-[#F87171]', dot: 'bg-neg' };
-    }
-
-    function stars(n) {
-      return Array.from({ length: 5 }, (_, i) => `<i class="fa-solid fa-star ${i < n ? 'text-amber-400' : 'text-[#2A3147]'}"></i>`).join('');
-    }
-
-    function tierBadge(t) {
-      const T = TIERS[t] || TIERS[3];
-      return `<span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold ${T.cls}"><i class="fa-solid ${T.icon} text-[9px]"></i>${t} · ${T.label}</span>`;
-    }
-
-    function upBadge(up, tip, side) {
-      return `<span tabindex="0" class="group/tip relative mt-1.5 inline-flex cursor-help items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-accent ${up ? 'bg-pos/10 text-[#4ADE80]' : 'bg-neg/10 text-[#F87171]'}">
-        <i class="fa-solid ${up ? 'fa-screwdriver-wrench' : 'fa-lock'} text-[9px]"></i>${up ? 'Upgradeable' : 'Soldered'}
-        <span role="tooltip" class="pointer-events-none absolute bottom-full ${side === 'right' ? 'right-0' : 'left-0'} z-20 mb-2 w-48 translate-y-1 rounded-lg border border-line bg-raised px-2.5 py-2 text-[11px] font-medium leading-snug text-soft opacity-0 shadow-xl transition group-hover/tip:translate-y-0 group-hover/tip:opacity-100 group-focus/tip:translate-y-0 group-focus/tip:opacity-100">${tip}</span>
-      </span>`;
-    }
-
-    function spec(label, icon, val, opts = {}) {
-      const hl = opts.hl;
-      return `<div class="rounded-xl border px-3 py-2.5 ${hl ? 'border-accent/60 bg-accent/[0.08] shadow-[0_0_20px_-8px_rgba(79,117,255,0.6)]' : 'border-line bg-bg/60'}">
-        <p class="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider ${hl ? 'text-[#93A9FF]' : 'text-sub'}"><i class="fa-solid ${icon}"></i>${label}</p>
-        <p class="mt-1 text-[13px] font-semibold leading-tight text-white">${val}</p>
-        ${opts.up !== undefined ? upBadge(opts.up, opts.tip, opts.side) : ''}
-      </div>`;
-    }
-
-    function card(l, i, anim) {
-      const bat = batInfo(l.batLight), w = weightInfo(l.weight);
-      const wished = state.wish.has(l.id), cmp = state.cmp.includes(l.id), open = state.open.has(l.id);
-      const pos = Math.min(Math.max((l.weight - 1) / 1.6 * 100, 3), 97);
-      const cleanUrl = location.href.split('#')[0];
-      const wa = encodeURIComponent(`Cek laptop ini: ${l.name} — ${rp(l.price)} (${TIERS[l.tier].label}). Rekomendasi Laptop by Shoegaze: ${cleanUrl}#${l.id}`);
-
-      // Shopee Buttons
-      const shopeeTokens = l.shopee.trim().split(' ').filter(Boolean);
-      const shopeeHtml = shopeeTokens.map((tok, idx) => {
-        const link = `https://shopee.co.id/product/${tok.replace('.', '/')}`;
-        return `<a href="${link}" target="_blank" rel="noopener" class="flex h-11 flex-1 min-w-[90px] items-center justify-center gap-1.5 rounded-xl bg-accent px-2 text-[12.5px] font-semibold whitespace-nowrap text-white shadow-[0_8px_20px_-8px_rgba(79,117,255,0.9)] transition hover:bg-[#6384FF] active:scale-[0.97]"><i class="fa-solid fa-bag-shopping text-[12px]"></i>Shopee ${shopeeTokens.length > 1 ? idx + 1 : ''}</a>`;
-      }).join('');
-
-      // Review Link
-      const revTokens = l.review.trim().split(' ').filter(Boolean);
-      const revHtml = revTokens.length > 0
-        ? `<a href="${revTokens[0]}" target="_blank" rel="noopener" class="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-white/[0.03] text-[13px] font-semibold text-white transition hover:border-[#3A4361] active:scale-[0.97]"><i class="fa-brands fa-youtube text-[#FF4D4D]"></i>Review</a>`
-        : `<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(l.name + ' review')}" target="_blank" rel="noopener" class="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-white/[0.03] text-[13px] font-semibold text-white transition hover:border-[#3A4361] active:scale-[0.97]"><i class="fa-brands fa-youtube text-[#FF4D4D]"></i>Review</a>`;
-
-      return `<article id="card-${l.id}" class="${anim ? 'card-in' : ''} flex flex-col rounded-2xl border ${cmp ? 'border-accent/60 bg-surface/90 ring-1 ring-accent/30' : 'border-line bg-surface'} p-4 transition-colors hover:border-[#2F3752] sm:p-5" style="animation-delay:${i * 35}ms">
-        <div class="img-wrap relative mb-3 h-36 w-full overflow-hidden rounded-xl border border-line/60 bg-white p-2">
-          <img src="images/${l.id}.jpg" data-id="${l.id}" alt="${l.name}" loading="lazy" onerror="handleImgFallback(this)" class="h-full w-full object-contain">
-        </div>
-
-        <div class="flex items-start gap-3">
-          <div class="min-w-0 flex-1">
-            <div class="flex flex-wrap items-center gap-1.5">
-              ${tierBadge(l.tier)}
-              <span class="rounded-full bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-sub">${CATS[l.cat]}</span>
-            </div>
-            <h3 class="mt-2 text-[15px] font-bold leading-snug text-white">${l.name}</h3>
-          </div>
-          <button data-act="wish" data-id="${l.id}" aria-pressed="${wished}" aria-label="${wished ? 'Hapus dari' : 'Simpan ke'} wishlist" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition active:scale-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${wished ? 'border-neg/40 bg-neg/10 text-neg' : 'border-line text-sub hover:border-[#3A4361] hover:text-white'}">
-            <i class="${wished ? 'fa-solid' : 'fa-regular'} fa-heart ${state.pop === l.id ? 'heart-pop' : ''}"></i>
-          </button>
-        </div>
-
-        <p class="mt-3 text-[28px] font-extrabold leading-none tracking-tight text-white [text-shadow:0_0_28px_rgba(79,117,255,0.55)]">${rp(l.price)}</p>
-        <p class="mt-1.5 line-clamp-2 text-[12.5px] leading-snug text-sub">${l.verdict}</p>
-
-        <div class="mt-4 grid grid-cols-2 gap-2">
-          ${spec('CPU', 'fa-microchip', l.cpu)}
-          ${spec('GPU', 'fa-display', l.gpu, { hl: true })}
-          ${spec('RAM', 'fa-memory', l.ram, { up: l.ramUp, tip: l.ramTip, side: 'left' })}
-          ${spec('SSD', 'fa-hard-drive', l.ssd, { up: l.ssdUp, tip: l.ssdTip, side: 'right' })}
-        </div>
-
-        <div class="mt-3 space-y-3.5 rounded-xl border border-line bg-bg/60 p-3">
-          <div>
-            <div class="flex items-center justify-between text-[11px]">
-              <span class="font-semibold uppercase tracking-wider text-sub"><i class="fa-solid fa-battery-three-quarters mr-1"></i>Baterai</span>
-              <span class="font-semibold ${bat.text}">${bat.label} · ~${l.batLight} jam</span>
-            </div>
-            <div class="mt-2 grid grid-cols-[44px_1fr_30px] items-center gap-x-2 gap-y-1.5 text-[10px] text-sub">
-              <span>Ringan</span>
-              <div class="h-1.5 overflow-hidden rounded-full bg-line"><div class="h-1.5 rounded-full ${bat.bar}" style="width:${Math.min(l.batLight / 20 * 100, 100)}%"></div></div>
-              <span class="text-right font-mono text-soft">${l.batLight}j</span>
-              <span>Berat</span>
-              <div class="h-1.5 overflow-hidden rounded-full bg-line"><div class="h-1.5 rounded-full ${bat.bar} opacity-50" style="width:${Math.min(l.batHeavy / 20 * 100, 100)}%"></div></div>
-              <span class="text-right font-mono text-soft">${l.batHeavy}j</span>
-            </div>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between text-[11px]">
-              <span class="font-semibold uppercase tracking-wider text-sub"><i class="fa-solid fa-weight-hanging mr-1"></i>Portabilitas</span>
-              <span class="font-semibold ${w.text}">${w.label} · ~${l.weight} kg</span>
-            </div>
-            <div class="relative mt-2.5">
-              <div class="flex h-1.5 gap-0.5 overflow-hidden rounded-full"><div class="w-[31.25%] bg-pos/60"></div><div class="w-[31.25%] bg-amber-400/60"></div><div class="flex-1 bg-neg/60"></div></div>
-              <span class="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-bg ${w.dot} ring-2 ring-white/80" style="left:${pos}%"></span>
-            </div>
-            <div class="mt-1.5 flex font-mono text-[9px] text-sub/80"><span class="w-[31.25%]">&lt;1.5kg</span><span class="w-[31.25%]">1.5–2kg</span><span class="flex-1 text-right">&gt;2kg</span></div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2 border-t border-line pt-3">
-            <div><p class="text-[10px] font-semibold uppercase tracking-wider text-sub"><i class="fa-solid fa-graduation-cap mr-1"></i>Kuliah/Kerja</p><div class="mt-1 flex gap-0.5 text-[11px]">${stars(l.kuliah)}</div></div>
-            <div><p class="text-[10px] font-semibold uppercase tracking-wider text-sub"><i class="fa-solid fa-gamepad mr-1"></i>Gaming</p><div class="mt-1 flex gap-0.5 text-[11px]">${stars(l.gaming)}</div></div>
-          </div>
-        </div>
-
-        <details data-id="${l.id}" class="acc group/acc mt-3 rounded-xl border border-line" ${open ? 'open' : ''}>
-          <summary class="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3 text-[13px] font-semibold text-white transition hover:bg-white/[0.02]">
-            <span>Kelebihan &amp; Kekurangan <span class="ml-1 font-mono text-[10px] font-medium"><span class="text-pos">${l.pros.length}+</span> <span class="text-neg">${l.cons.length}−</span></span></span>
-            <i class="fa-solid fa-chevron-down text-[11px] text-sub transition-transform duration-200 group-open/acc:rotate-180"></i>
-          </summary>
-          <div class="space-y-2 border-t border-line px-3 py-3">
-            ${l.pros.map(p => `<p class="flex gap-2 text-[12.5px] leading-snug text-soft"><span class="mt-px flex h-4 w-4 shrink-0 items-center justify-center rounded bg-pos/15 text-[11px] font-bold text-pos">+</span>${p}</p>`).join('')}
-            ${l.cons.map(p => `<p class="flex gap-2 text-[12.5px] leading-snug text-soft"><span class="mt-px flex h-4 w-4 shrink-0 items-center justify-center rounded bg-neg/15 text-[11px] font-bold text-neg">−</span>${p}</p>`).join('')}
-          </div>
-        </details>
-
-        <div class="mt-auto pt-4">
-          <div class="flex flex-wrap gap-2">
-            ${shopeeHtml}
-            ${revHtml}
-            <a href="https://wa.me/?text=${wa}" target="_blank" rel="noopener" aria-label="Share ke WhatsApp" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line text-[#25D366] transition hover:border-[#25D366]/40 hover:bg-[#25D366]/10 active:scale-95"><i class="fa-brands fa-whatsapp text-lg"></i></a>
-          </div>
-          <button data-act="compare" data-id="${l.id}" aria-pressed="${cmp}" class="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border text-[13px] font-semibold transition active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${cmp ? 'border-accent bg-accent/15 text-white' : 'border-dashed border-[#2F3752] text-sub hover:border-[#3A4361] hover:text-white'}">
-            <i class="fa-solid ${cmp ? 'fa-circle-check text-accent' : 'fa-scale-balanced'}"></i>${cmp ? 'Dipilih untuk dibandingkan' : 'Bandingkan'}
-          </button>
-        </div>
-      </article>`;
-    }
-
-    function emptyState() {
-      const wish = state.cat === 'wish';
-      return `<div class="col-span-full flex flex-col items-center rounded-2xl border border-dashed border-line px-6 py-14 text-center">
-        <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-surface text-sub"><i class="fa-solid ${wish ? 'fa-heart-crack' : 'fa-magnifying-glass'}"></i></span>
-        <p class="mt-4 font-semibold text-white">${wish ? 'Wishlist masih kosong' : 'Nggak ada yang cocok'}</p>
-        <p class="mt-1 max-w-xs text-[13px] text-sub">${wish ? 'Tap ikon hati di kartu laptop buat nyimpen kandidatmu.' : 'Coba kata kunci lain atau matikan filter kategori.'}</p>
-        <button data-act="reset" class="mt-4 h-11 rounded-xl border border-line px-4 text-[13px] font-semibold text-white transition hover:bg-white/5">Reset filter</button>
-      </div>`;
-    }
-
-    function filtered() {
-      const q = state.q.trim().toLowerCase();
-      return LAPTOPS.filter(l => {
-        if (state.cat === 'wish' && !state.wish.has(l.id)) return false;
-        if (!['all', 'wish'].includes(state.cat) && l.cat !== state.cat) return false;
-        if (state.top && l.tier > 2) return false;
-        if (q && !(l.name + ' ' + l.cpu + ' ' + l.gpu + ' ' + l.ram).toLowerCase().includes(q)) return false;
-        return true;
-      }).sort(SORT_FN[state.sort]);
-    }
-
-    function renderChips() {
-      const counts = { all: LAPTOPS.length, high: 0, mid: 0, low: 0, wish: state.wish.size };
-      LAPTOPS.forEach(l => counts[l.cat]++);
-      $('chips').innerHTML = [['all', 'All'], ['high', '14–18jt'], ['mid', '10–13jt'], ['low', '5–8jt'], ['wish', 'Wishlist']].map(([k, lab]) => {
-        const a = state.cat === k, w = k === 'wish';
-        return `<button data-cat="${k}" aria-pressed="${a}" class="flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-[13px] font-semibold transition active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${a ? 'border-white bg-white text-bg' : 'border-line bg-surface text-sub hover:border-[#3A4361] hover:text-white'}">
-          ${w ? `<i class="fa-solid fa-heart text-[11px] text-neg"></i>` : ''}${lab}
-          <span class="rounded-full px-1.5 py-px font-mono text-[10px] font-bold ${w ? (a ? 'bg-neg text-white' : 'bg-neg/15 text-[#F87171]') : (a ? 'bg-bg/10 text-bg' : 'bg-white/5 text-sub')}">${counts[k]}</span>
-        </button>`;
-      }).join('');
-      $('hdr-wish-count').textContent = state.wish.size;
-      $('hdr-wish-count').classList.toggle('hidden', state.wish.size === 0);
-    }
-
-    function renderSortMenu() {
-      $('sort-menu').innerHTML = SORTS.map(([k, lab, ic]) => `<button role="option" aria-selected="${state.sort === k}" data-sort="${k}" class="flex h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] transition ${state.sort === k ? 'bg-accent/15 text-white' : 'text-soft hover:bg-white/5'}"><i class="fa-solid ${ic} w-4 text-center text-[12px] ${state.sort === k ? 'text-accent' : 'text-sub'}"></i><span class="flex-1">${lab}</span>${state.sort === k ? '<i class="fa-solid fa-check text-[11px] text-accent"></i>' : ''}</button>`).join('');
-      $('sort-label').textContent = SORTS.find(s => s[0] === state.sort)[1];
-    }
-
-    function renderCompare() {
-      const n = state.cmp.length, bar = $('compare-bar');
-      bar.classList.toggle('translate-y-[150%]', n === 0);
-      bar.classList.toggle('opacity-0', n === 0);
-      bar.classList.toggle('pointer-events-none', n === 0);
-      $('compare-n').textContent = n;
-
-      const chips = state.cmp.map(id => {
-        const l = byId(id);
-        return `<span class="flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-bg/70 pl-2.5 pr-1 text-[12px] font-semibold text-white"><span class="h-1.5 w-1.5 rounded-full bg-accent"></span>${l.short}<button data-rm="${id}" class="flex h-7 w-7 items-center justify-center rounded-md text-sub transition hover:bg-white/5 hover:text-white" aria-label="Hapus ${l.short}"><i class="fa-solid fa-xmark text-[11px]"></i></button></span>`;
-      });
-      for (let i = n; i < 3; i++) chips.push(`<span class="flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-dashed border-line px-3 text-[12px] text-sub/70"><i class="fa-solid fa-plus text-[10px]"></i>Slot ${i + 1}</span>`);
-      $('compare-chips').innerHTML = chips.join('');
-      if (!$('compare-modal').classList.contains('hidden')) {
-        n ? buildTable() : closeCompare();
-      }
-    }
-
-    function updateStats() {
-      $('stat-total').textContent = LAPTOPS.length;
-      $('stat-instant').textContent = LAPTOPS.filter(l => l.tier === 1).length;
-      [1, 2, 3, 4, 5].forEach(t => {
-        const el = $(`leg-${t}`);
-        if (el) el.textContent = LAPTOPS.filter(l => l.tier === t).length;
-      });
-    }
-
-    function render(anim) {
-      const items = filtered();
-      $('grid').innerHTML = items.length ? items.map((l, i) => card(l, i, anim)).join('') : emptyState();
-      $('result-count').textContent = items.length;
-      state.pop = null;
-      renderChips();
-      renderCompare();
-      updateStats();
-    }
-
-    function buildTable() {
-      const ls = state.cmp.map(byId);
-      const best = (fn, mode) => {
-        const vals = ls.map(fn), t = mode === 'min' ? Math.min(...vals) : Math.max(...vals);
-        const allEq = vals.every(v => v === vals[0]);
-        return l => ls.length > 1 && !allEq && fn(l) === t;
-      };
-      const rows = [
-        ['sec', 'Harga & Tier'],
-        ['Harga', l => `<span class="text-[16px] font-extrabold text-white">${rp(l.price)}</span>`, best(l => l.price, 'min')],
-        ['Tier', l => tierBadge(l.tier)],
-        ['sec', 'Spesifikasi'],
-        ['CPU', l => `<span class="font-semibold text-white">${l.cpu}</span>`],
-        ['GPU', l => `<span class="font-semibold text-[#93A9FF]">${l.gpu}</span>`],
-        ['RAM', l => `<span class="font-semibold text-white">${l.ram}</span><br>${miniUp(l.ramUp)}`],
-        ['SSD', l => `<span class="font-semibold text-white">${l.ssd}</span><br>${miniUp(l.ssdUp)}`],
-        ['sec', 'Baterai & Bobot'],
-        ['Baterai', l => { const b = batInfo(l.batLight); return `<span class="font-semibold ${b.text}">${b.label} · ${l.batLight} jam</span><div class="mt-1.5 h-1.5 w-32 overflow-hidden rounded-full bg-line"><div class="h-1.5 rounded-full ${b.bar}" style="width:${l.batLight / 20 * 100}%"></div></div><span class="mt-1 block text-[11px] text-sub">Beban berat ~${l.batHeavy} jam</span>`; }, best(l => l.batLight, 'max')],
-        ['Berat', l => { const w = weightInfo(l.weight); return `<span class="font-semibold ${w.text}">${l.weight} kg</span> <span class="text-[11px] text-sub">· ${w.label}</span>`; }, best(l => l.weight, 'min')],
-        ['sec', 'Rating'],
-        ['Kuliah/Kerja', l => `<div class="flex gap-0.5 text-[12px]">${stars(l.kuliah)}</div>`, best(l => l.kuliah, 'max')],
-        ['Gaming', l => `<div class="flex gap-0.5 text-[12px]">${stars(l.gaming)}</div>`, best(l => l.gaming, 'max')],
-        ['sec', 'Kelebihan & Kekurangan'],
-        ['Kelebihan', l => l.pros.map(p => `<p class="flex gap-2 py-0.5 text-[12.5px] leading-snug"><span class="font-bold text-pos">+</span>${p}</p>`).join('')],
-        ['Kekurangan', l => l.cons.map(p => `<p class="flex gap-2 py-0.5 text-[12.5px] leading-snug"><span class="font-bold text-neg">−</span>${p}</p>`).join('')]
-      ];
-
-      const head = `<thead><tr>
-        <th class="sticky left-0 top-0 z-30 w-[112px] min-w-[112px] border-b border-r border-line bg-surface px-3 py-3 align-bottom text-[10px] font-bold uppercase tracking-[0.14em] text-sub sm:w-[180px] sm:min-w-[180px] sm:px-5">${ls.length} dipilih</th>
-        ${ls.map(l => `<th class="sticky top-0 z-20 min-w-[210px] max-w-[260px] border-b border-line bg-surface px-4 py-3 align-top font-normal">
-          <div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-[13px] font-bold leading-snug text-white">${l.name}</p><p class="mt-0.5 font-mono text-[10px] text-sub">${CATS[l.cat]}</p></div>
-          <button data-rm="${l.id}" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line text-sub transition hover:text-white" aria-label="Hapus ${l.short}"><i class="fa-solid fa-xmark text-[11px]"></i></button></div>
-        </th>`).join('')}
-      </tr></thead>`;
-
-      const body = rows.map(r => {
-        if (r[0] === 'sec') return `<tr><td colspan="${ls.length + 1}" class="border-b border-line bg-surface/50 p-0"><span class="sticky left-0 inline-block px-3 py-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#93A9FF] sm:px-5">${r[1]}</span></td></tr>`;
-        const [label, fn, isBest] = r;
-        return `<tr>
-          <th class="sticky left-0 z-10 border-b border-r border-line bg-bg px-3 py-3 align-top text-[12px] font-semibold text-sub sm:px-5">${label}</th>
-          ${ls.map(l => { const b = isBest && isBest(l); return `<td class="max-w-[260px] border-b border-line px-4 py-3 align-top text-soft ${b ? 'bg-pos/[0.06]' : ''}">${fn(l)}${b ? '<span class="mt-1.5 inline-flex items-center gap-1 rounded-full bg-pos/15 px-2 py-0.5 text-[10px] font-bold text-[#4ADE80]"><i class="fa-solid fa-crown text-[9px]"></i>Terbaik</span>' : ''}</td>`; }).join('')}
-        </tr>`;
-      }).join('');
-
-      $('compare-table').innerHTML = head + `<tbody>${body}</tbody>`;
-    }
-
-    function miniUp(up) {
-      return `<span class="mt-1 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${up ? 'bg-pos/10 text-[#4ADE80]' : 'bg-neg/10 text-[#F87171]'}"><i class="fa-solid ${up ? 'fa-screwdriver-wrench' : 'fa-lock'} text-[9px]"></i>${up ? 'Upgradeable' : 'Soldered'}</span>`;
-    }
-
-    function openCompare() {
-      if (!state.cmp.length) return;
-      buildTable();
-      const m = $('compare-modal');
-      m.classList.remove('hidden'); m.classList.add('flex');
-      document.body.classList.add('overflow-hidden');
-    }
-
-    function closeCompare() {
-      const m = $('compare-modal');
-      m.classList.add('hidden'); m.classList.remove('flex');
-      document.body.classList.remove('overflow-hidden');
-    }
-
-    let toastT;
-    function toast(text, type = 'ok') {
-      $('toast-text').textContent = text;
-      $('toast-icon').className = 'fa-solid ' + (type === 'warn' ? 'fa-triangle-exclamation text-amber-300' : type === 'heart' ? 'fa-heart text-neg' : 'fa-circle-check text-pos');
-      const t = $('toast');
-      t.classList.remove('opacity-0', '-translate-y-3');
-      clearTimeout(toastT);
-      toastT = setTimeout(() => t.classList.add('opacity-0', '-translate-y-3'), 2000);
-    }
-
-    function renderToggle() {
-      $('top-toggle').setAttribute('aria-checked', state.top);
-      $('toggle-track').classList.toggle('bg-accent', state.top);
-      $('toggle-track').classList.toggle('bg-line', !state.top);
-      $('toggle-knob').classList.toggle('translate-x-4', state.top);
-      $('top-toggle').classList.toggle('text-white', state.top);
-    }
-
-    $('grid').addEventListener('click', e => {
-      const b = e.target.closest('[data-act]'); if (!b) return;
-      const id = b.dataset.id, act = b.dataset.act;
-      if (act === 'wish') {
-        if (state.wish.has(id)) {
-          state.wish.delete(id);
-          setStoredWish(state.wish);
-          toast('Dihapus dari wishlist', 'heart');
-        } else {
-          state.wish.add(id);
-          state.pop = id;
-          setStoredWish(state.wish);
-          toast(`${byId(id).short} disimpan ke wishlist`, 'heart');
-        }
-        render(false);
-      }
-      if (act === 'compare') {
-        if (state.cmp.includes(id)) {
-          state.cmp = state.cmp.filter(x => x !== id);
-        } else if (state.cmp.length >= 3) {
-          toast('Maksimal 3 laptop untuk dibandingkan', 'warn');
-          return;
-        } else {
-          state.cmp.push(id);
-        }
-        render(false);
-      }
-      if (act === 'reset') {
-        Object.assign(state, { cat: 'all', q: '', sort: 'tier', top: false });
-        $('search').value = '';
-        renderToggle();
-        renderSortMenu();
-        render(true);
-      }
-    });
-
-    $('grid').addEventListener('toggle', e => {
-      if (!e.target.matches('details.acc')) return;
-      e.target.open ? state.open.add(e.target.dataset.id) : state.open.delete(e.target.dataset.id);
-    }, true);
-
-    $('chips').addEventListener('click', e => {
-      const b = e.target.closest('[data-cat]'); if (!b) return;
-      state.cat = b.dataset.cat;
-      render(true);
-    });
-
-    $('hdr-wish').addEventListener('click', () => {
-      state.cat = 'wish';
-      render(true);
-      $('toolbar').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-
-    $('search').addEventListener('input', e => {
-      state.q = e.target.value;
-      render(true);
-    });
-
-    document.addEventListener('keydown', e => {
-      if (e.key === '/' && document.activeElement !== $('search')) {
-        e.preventDefault();
-        $('search').focus();
-      }
-      if (e.key === 'Escape') {
-        closeCompare();
-        closeGuide();
-        closeSort();
-      }
-    });
-
-    $('top-toggle').addEventListener('click', () => {
-      state.top = !state.top;
-      renderToggle();
-      render(true);
-    });
-
-    function closeSort() {
-      $('sort-menu').classList.add('hidden');
-      $('sort-btn').setAttribute('aria-expanded', 'false');
-      $('sort-chev').classList.remove('rotate-180');
-    }
-
-    $('sort-btn').addEventListener('click', e => {
-      e.stopPropagation();
-      const open = $('sort-menu').classList.toggle('hidden') === false;
-      $('sort-btn').setAttribute('aria-expanded', open);
-      $('sort-chev').classList.toggle('rotate-180', open);
-    });
-
-    $('sort-menu').addEventListener('click', e => {
-      const b = e.target.closest('[data-sort]'); if (!b) return;
-      state.sort = b.dataset.sort;
-      renderSortMenu();
-      closeSort();
-      render(true);
-    });
-
-    document.addEventListener('click', e => {
-      if (!$('sort-wrap').contains(e.target)) closeSort();
-      const rm = e.target.closest('[data-rm]');
-      if (rm) {
-        state.cmp = state.cmp.filter(x => x !== rm.dataset.rm);
-        render(false);
-      }
-    });
-
-    $('compare-clear').addEventListener('click', () => {
-      state.cmp = [];
-      render(false);
-      toast('Pilihan perbandingan dikosongkan');
-    });
-
-    $('compare-open').addEventListener('click', openCompare);
-    $('compare-close').addEventListener('click', closeCompare);
-
-    function setTab(tab) {
-      document.querySelectorAll('.tab').forEach(t => {
-        const a = t.dataset.tab === tab;
-        t.setAttribute('aria-selected', a);
-        t.classList.toggle('bg-bg', a);
-        t.classList.toggle('text-white', a);
-        t.classList.toggle('shadow', a);
-        t.classList.toggle('text-sub', !a);
-      });
-      $('panel-tips').classList.toggle('hidden', tab !== 'tips');
-      $('panel-setup').classList.toggle('hidden', tab !== 'setup');
-    }
-
-    function openGuide(tab) {
-      setTab(tab || 'tips');
-      $('guide').classList.remove('hidden');
-      document.body.classList.add('overflow-hidden');
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        $('guide-overlay').classList.remove('opacity-0');
-        $('guide-panel').classList.remove('translate-x-full');
-      }));
-    }
-
-    function closeGuide() {
-      if ($('guide').classList.contains('hidden')) return;
-      $('guide-overlay').classList.add('opacity-0');
-      $('guide-panel').classList.add('translate-x-full');
-      setTimeout(() => {
-        $('guide').classList.add('hidden');
-        if ($('compare-modal').classList.contains('hidden')) document.body.classList.remove('overflow-hidden');
-      }, 300);
-    }
-
-    document.querySelectorAll('[data-guide]').forEach(b => b.addEventListener('click', () => openGuide(b.dataset.guide)));
-    document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => setTab(t.dataset.tab)));
-    $('guide-close').addEventListener('click', closeGuide);
-    $('guide-overlay').addEventListener('click', closeGuide);
-
-    document.querySelectorAll('.copy-btn').forEach(b => b.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(b.dataset.copy); } catch (err) {}
-      const lbl = b.querySelector('.lbl'), ic = b.querySelector('i');
-      lbl.textContent = 'Tersalin!';
-      ic.className = 'fa-solid fa-check text-pos';
-      b.classList.add('text-[#4ADE80]');
-      toast('Script disalin ke clipboard');
-      setTimeout(() => {
-        lbl.textContent = 'Copy';
-        ic.className = 'fa-regular fa-copy';
-        b.classList.remove('text-[#4ADE80]');
-      }, 1800);
-    }));
-
-    // Hash deep-linking
-    function checkHash() {
-      const raw = location.hash.slice(1);
-      if (!raw) return;
-      const target = byId(raw);
-      if (target) {
-        state.cat = 'all';
-        state.q = '';
-        state.top = false;
-        $('search').value = '';
-        renderToggle();
-        render(false);
-        const el = document.getElementById(`card-${target.id}`);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          el.classList.add('ring-2', 'ring-accent');
-        }
-      }
-    }
-
-    renderSortMenu();
-    renderToggle();
-    render(true);
-    checkHash();
-    window.addEventListener('hashchange', checkHash);
-  </script>
+<noscript><p class="wrap">Aktifkan JavaScript buat lihat daftar laptopnya.</p></noscript>
+<script src="data.js?v=20261223"></script>
+<script src="app.js?v=20261223"></script>
 </body>
 </html>
