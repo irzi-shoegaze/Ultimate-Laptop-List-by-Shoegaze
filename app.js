@@ -1,4 +1,11 @@
 const TIERS = { 1: 'Instant Buy', 2: 'My Top Pick', 3: 'Best Value', 4: 'Honorable Mention', 5: 'Overpriced' };
+const TIER_SAY = {
+  1: 'Spek dan harganya udah pas. Nggak usah kelamaan mikir.',
+  2: 'Pilihan pribadi gw kalau budgetnya masuk.',
+  3: 'Paling banyak dapetnya buat harga segini.',
+  4: 'Layak dilirik, tapi ada kompromi yang harus kamu terima.',
+  5: 'Laptopnya oke, harganya yang belum. Tunggu diskon.'
+};
 const RANGES = {
   all: ['Semua', () => true],
   low: ['Di bawah 10 jt', l => l.price < 10e6],
@@ -38,34 +45,38 @@ const store = {
 const state = { range: 'all', tiers: new Set(), brand: null, max: null, q: '', sort: 'tier', wish: new Set(store.get('wl', []).filter(byId)), cmp: [] };
 
 /* Cards */
-const meter = (label, val, pct) => `<div class="meter"><p>${label} <b>${val}</b></p><div class="bar"><i style="width:${Math.min(pct, 100)}%"></i></div></div>`;
+// Semua meter searah: makin penuh makin bagus. Berat dibalik, makin ringan makin penuh.
+const rank = (v, steps) => 1 + steps.filter(s => v >= s).length;
+const meter = (label, val, n) => `<div class="meter m${n >= 4 ? 3 : n === 3 ? 2 : 1}"><p>${label} <b>${val}</b></p><div class="bar">${[1, 2, 3, 4, 5].map(i => `<i${i <= n ? ' class="on"' : ''}></i>`).join('')}</div></div>`;
 const meters = l => `<div class="meters">
-  ${meter('Baterai', `~${l.bat[1]} jam`, l.bat[1] / 20 * 100)}
-  ${meter('Berat', `${dec(l.weight)} kg`, l.weight / 2.5 * 100)}
-  ${meter('Kuliah/kerja', `${l.kuliah}/5`, l.kuliah * 20)}
-  ${meter('Gaming', `${l.gaming}/5`, l.gaming * 20)}
+  ${meter('Baterai', `~${l.bat[1]} jam`, rank(l.bat[1], [7, 9, 12, 16]))}
+  ${meter('Berat', `${dec(l.weight)} kg`, rank(-l.weight, [-1.9, -1.65, -1.45, -1.25]))}
+  ${meter('Kuliah/kerja', `${l.kuliah}/5`, l.kuliah)}
+  ${meter('Gaming', `${l.gaming}/5`, l.gaming)}
 </div>`;
+const die = l => `<span class="die ${brand(l)}"></span>`;
 const upg = (yes, no) => yes ? '<span class="up yes">bisa upgrade</span>' : `<span class="up">${no}</span>`;
 const specs = l => `<dl class="specs">
-  <dt>CPU</dt><dd>${l.cpu}</dd>
+  <dt>CPU</dt><dd>${die(l)}${l.cpu}</dd>
   <dt>GPU</dt><dd>${l.gpu}</dd>
   <dt>RAM</dt><dd>${l.ram} ${upg(l.ramUp, 'soldered')}</dd>
   <dt>SSD</dt><dd>${l.ssd} ${upg(l.ssdUp, 'slot terbatas')}</dd>
 </dl>`;
-const tierTag = l => `<span class="tier t${l.tier}"><span class="dot"></span>${TIERS[l.tier]}</span>`;
-const shot = (l, lazy) => `<img src="images/${l.id}.webp" alt="${l.name}" width="880" height="550" ${lazy ? 'loading="lazy"' : ''} decoding="async">`;
+const tierTag = l => `<span class="tag t${l.tier}">${TIERS[l.tier]}</span>`;
+const labels = l => `<div class="labels">${tierTag(l)}${l.isNew ? '<span class="tag new">Baru</span>' : ''}${l.verify ? '<span class="tag warn">Cek varian</span>' : ''}</div>`;
+// Foto kotak diperbesar sedikit supaya laptopnya tidak kekecilan di bingkai lebar
+const fit = `onload="this.classList.toggle('sq', this.naturalWidth / this.naturalHeight < 1.15)"`;
+const shot = (l, lazy) => `<img src="images/${l.id}.webp" alt="${l.name}" width="880" height="550" ${lazy ? 'loading="lazy"' : ''} decoding="async" ${fit}>`;
 
 const cards = new Map(LAPTOPS.map(l => {
   const el = document.createElement('article');
-  el.className = 'card';
+  el.className = 'card t' + l.tier;
   el.dataset.id = l.id;
   el.innerHTML = `
-    <figure class="shot ${l.shot}">${shot(l, true)}
-      <div class="tags">${l.isNew ? '<span class="tag">Baru</span>' : ''}${l.verify ? '<span class="tag warn">Cek varian ke seller</span>' : ''}</div>
-    </figure>
+    <figure class="shot ${l.shot}">${shot(l, true)}</figure>
     <button class="icon-btn heart" data-act="wish" aria-pressed="false" aria-label="Simpan ${l.name} ke wishlist">${icon('heart')}</button>
     <div class="body">
-      ${tierTag(l)}
+      ${labels(l)}
       <h3><button data-act="open" aria-haspopup="dialog">${l.name}</button></h3>
       <p class="price"><strong>${jt(l.price)}</strong><span>dicek ${tgl(l.checked)}</span></p>
       ${specs(l)}
@@ -79,6 +90,35 @@ const cards = new Map(LAPTOPS.map(l => {
     </div>`;
   return [l.id, el];
 }));
+
+/* Petak pembuka tiap tier. Lebarnya mengisi sisa kolom supaya baris selalu penuh. */
+const tiles = {};
+const BEST = [
+  ['Termurah', l => -l.price, l => jt(l.price)],
+  ['Baterai terawet', l => l.bat[1], l => `~${l.bat[1]} jam`],
+  ['Paling ringan', l => -l.weight, l => `${dec(l.weight)} kg`],
+  ['Gaming terkuat', l => l.gaming, l => `${l.gaming}/5`]
+];
+const champs = ls => ls.length < 2 ? '' : `<ul class="best-of">${BEST.map(([n, score, show]) => {
+  const l = ls.reduce((a, b) => score(b) > score(a) ? b : a);
+  if (n === 'Gaming terkuat' && l.gaming < 4) return '';
+  return `<li><button data-open="${l.id}" aria-haspopup="dialog"><span>${n}</span><strong>${l.name}</strong><b class="num">${show(l)}</b></button></li>`;
+}).join('')}</ul>`;
+function tile(t, ls) {
+  const el = tiles[t] ??= Object.assign(document.createElement('div'), { className: 'tile t' + t });
+  const n = ls.length, p = ls.map(l => l.price), lo = Math.min(...p), hi = Math.max(...p);
+  el.style.setProperty('--s2', n === 1 ? 2 : 2 - n % 2);
+  el.style.setProperty('--s3', n === 1 ? 3 : 3 - n % 3);
+  el.innerHTML = `<div><h3>${TIERS[t]}</h3><p>${TIER_SAY[t]}</p></div>${champs(ls)}<p class="sum num"><span>${n} laptop</span><span>${lo === hi ? jt(lo) : `${jt(lo).replace(' jt', '')}–${jt(hi).slice(2)}`}</span></p>`;
+  return el;
+}
+function layout(list) {
+  if (state.sort !== 'tier' || list.length < 4) return list.map(l => cards.get(l.id));
+  return Object.keys(TIERS).flatMap(t => {
+    const ls = list.filter(l => l.tier === +t);
+    return ls.length ? [tile(t, ls), ...ls.map(l => cards.get(l.id))] : [];
+  });
+}
 
 function filtered() {
   const words = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -99,7 +139,7 @@ function render() {
   const before = new Map();
   if (move) for (const el of grid.children) if (el.dataset.id) before.set(el.dataset.id, el.getBoundingClientRect());
 
-  grid.replaceChildren(...list.map(l => cards.get(l.id)));
+  grid.replaceChildren(...layout(list));
   $('empty').hidden = list.length > 0;
   $('empty-t').textContent = state.range === 'wish' && !state.wish.size ? 'Wishlist masih kosong' : 'Nggak ada yang cocok';
   $('empty-p').textContent = state.range === 'wish' && !state.wish.size ? 'Tap ikon hati di kartu laptop buat nyimpen kandidatmu.' : 'Coba kata kunci lain atau reset filternya.';
@@ -176,7 +216,7 @@ function renderTray() {
   document.body.classList.toggle('has-tray', state.cmp.length > 0);
   $('slots').innerHTML = [0, 1, 2].map(i => {
     const l = byId(state.cmp[i]);
-    return l ? `<div class="slot on" data-slot="${l.id}"><img src="images/${l.id}.webp" alt=""><button data-rm="${l.id}" aria-label="Hapus ${l.name} dari perbandingan">${icon('x')}</button></div>` : '<div class="slot"></div>';
+    return l ? `<div class="slot on t${l.tier}" data-slot="${l.id}"><img src="images/${l.id}.webp" alt=""><button data-rm="${l.id}" aria-label="Hapus ${l.name} dari perbandingan">${icon('x')}</button></div>` : '<div class="slot"></div>';
   }).join('');
   $('cmp-go').textContent = state.cmp.length < 2 ? 'Pilih 1 lagi' : `Bandingkan ${state.cmp.length}`;
   $('cmp-go').disabled = state.cmp.length < 2;
@@ -212,10 +252,10 @@ function openCompare() {
     return `<tr><th scope="row">${label}</th>${ls.map(l => `<td class="num"><span class="${score && !tie && score(l) === top ? 'best' : ''}">${show(l)}</span></td>`).join('')}</tr>`;
   };
   const ul = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
-  $('cmp-table').innerHTML = `<thead><tr><th><span class="sr">Spesifikasi</span></th>${ls.map(l => `<th scope="col"><img src="images/${l.id}.webp" alt="">${l.name}</th>`).join('')}</tr></thead><tbody>
+  $('cmp-table').innerHTML = `<thead><tr><th><span class="sr">Spesifikasi</span></th>${ls.map(l => `<th scope="col"><div class="shot ${l.shot} t${l.tier}"><img src="images/${l.id}.webp" alt="" ${fit}></div>${l.name}</th>`).join('')}</tr></thead><tbody>
     ${row('Harga', l => rp(l.price), l => l.price, 'min')}
     ${row('Tier', tierTag)}
-    ${row('CPU', l => l.cpu)}${row('GPU', l => l.gpu)}
+    ${row('CPU', l => die(l) + ' ' + l.cpu)}${row('GPU', l => l.gpu)}
     ${row('RAM', l => `${l.ram}<br>${upg(l.ramUp, 'soldered')}`)}
     ${row('SSD', l => `${l.ssd}<br>${upg(l.ssdUp, 'slot terbatas')}`)}
     ${row('Baterai ringan', l => `~${l.bat[1]} jam`, l => l.bat[1], 'max')}
@@ -246,6 +286,7 @@ function openDetail(id) {
   const l = byId(id), url = location.href.split('#')[0] + '#' + id;
   const wa = encodeURIComponent(`Cek laptop ini: ${l.name}, ${jt(l.price)} (${TIERS[l.tier]}). ${url}`);
   const many = l.shopee.length > 1;
+  $('detail').className = 'sheet t' + l.tier;
   $('detail').innerHTML = `
     <div class="d-head"><h2 id="d-title">${l.name}</h2><button class="icon-btn" data-close aria-label="Tutup">${icon('x')}</button></div>
     <div class="d-body">
@@ -253,11 +294,11 @@ function openDetail(id) {
         <figure class="shot ${l.shot}">${shot(l)}</figure>
         <p class="d-price">${rp(l.price)}</p>
         <p class="d-meta">Harga dicek ${tgl(l.checked)}${l.store ? `, ${l.store}` : ''}. Bisa berubah sewaktu-waktu.</p>
-        ${l.note ? `<p class="d-note">${l.verify ? '<b>Konfirmasi dulu.</b> ' : ''}${l.note}</p>` : ''}
+        ${l.note ? `<p class="d-note${l.verify ? ' warn' : ''}">${l.verify ? '<b>Konfirmasi dulu.</b> ' : ''}${l.note}</p>` : ''}
       </div>
-      <div>${tierTag(l)}${specs(l)}${meters(l)}<p class="d-meta">Baterai beban berat ~${dec(heavy(l))} jam. Semua angka baterai perkiraan.</p></div>
-      <div><h3>Kelebihan</h3><ul class="pc">${l.pros.map(p => `<li>${icon('check')}<span>${p}</span></li>`).join('')}</ul></div>
-      <div><h3>Kekurangan</h3><ul class="pc con">${l.cons.map(p => `<li>${icon('x')}<span>${p}</span></li>`).join('')}</ul></div>
+      <div>${labels(l)}${specs(l)}${meters(l)}<p class="d-meta">Baterai beban berat ~${dec(heavy(l))} jam. Semua angka baterai perkiraan.</p></div>
+      <div class="pc"><h3>Kelebihan</h3><ul>${l.pros.map(p => `<li>${icon('check')}<span>${p}</span></li>`).join('')}</ul></div>
+      <div class="pc con"><h3>Kekurangan</h3><ul>${l.cons.map(p => `<li>${icon('x')}<span>${p}</span></li>`).join('')}</ul></div>
     </div>
     <div class="d-links">
       ${l.shopee.map((s, i) => `<a class="btn btn-main" href="${shopUrl(s)}" target="_blank" rel="noopener">${icon('bag')}Shopee${many ? ' ' + (i + 1) : ''}</a>`).join('')}
@@ -291,6 +332,45 @@ function toast(msg) {
   toastT = setTimeout(() => t.classList.remove('on'), 2000);
 }
 
+/* Peta harga: satu titik per laptop, sejajar dengan slider */
+const LO = 9e6, HI = 20e6, axisX = p => Math.min(Math.max((p - LO) / (HI - LO), 0), 1);
+const dots = new Map();
+{
+  const sorted = [...LAPTOPS].sort((a, b) => a.price - b.price);
+  for (const l of sorted) {
+    const b = document.createElement('button');
+    b.className = 't' + l.tier;
+    b.tabIndex = -1;
+    b.dataset.open = l.id;
+    dots.set(l.id, b);
+  }
+  $('dots').append(...dots.values());
+  // Titik yang harganya berdekatan ditumpuk, jaraknya ikut lebar layar
+  const place = () => {
+    const ends = [], gap = 17 / Math.max($('dots').clientWidth - 28, 1);
+    for (const l of sorted) {
+      const x = axisX(l.price);
+      let y = ends.findIndex(e => x - e >= gap);
+      if (y < 0) y = ends.length;
+      ends[y] = x;
+      dots.get(l.id).style.cssText = `--x:${x};--y:${y}`;
+    }
+    $('dots').style.setProperty('--rows', ends.length);
+  };
+  place();
+  addEventListener('resize', place);
+  $('axis').innerHTML = [9, 12, 15, 18, 20].map(v => `<span style="--x:${axisX(v * 1e6)}">${v === 9 ? '≤9' : v} jt</span>`).join('');
+  $('legend').innerHTML = Object.entries(TIERS).map(([t, n]) => `<span class="t${t}"><i class="dot"></i>${n}</span>`).join('');
+  const tip = Object.assign(document.createElement('div'), { className: 'tip', hidden: true });
+  $('dots').append(tip);
+  $('dots').addEventListener('pointerover', e => {
+    const b = e.target.closest('button'), l = b && byId(b.dataset.open);
+    tip.hidden = !l || e.pointerType === 'touch';
+    if (l) { tip.textContent = `${l.name}, ${jt(l.price)}`; tip.style.cssText = b.style.cssText; }
+  });
+  $('dots').addEventListener('pointerleave', () => { tip.hidden = true; });
+}
+
 /* Hero: pick terbaik sesuai budget */
 let shown = null, shownPrice = 0, tween;
 function bestFor(max) { return LAPTOPS.filter(l => l.price <= max && !l.verify).sort((a, b) => a.tier - b.tier || b.price - a.price)[0]; }
@@ -300,20 +380,21 @@ function renderBudget() {
   r.setAttribute('aria-valuetext', v + ' juta rupiah');
   $('budget-out').textContent = `Rp${v} jt`;
   $('budget-n').textContent = LAPTOPS.filter(x => x.price <= max).length;
+  for (const x of LAPTOPS) { const c = dots.get(x.id).classList; c.toggle('off', x.price > max); c.toggle('now', x === l); }
+  $('s-tier').textContent = `${TIERS[l.tier]} di budget Rp${v} jt`;
   if (l === shown) return;
   const first = !shown;
   shown = l;
   $('screen').setAttribute('aria-label', `Lihat detail ${l.name}`);
-  $('screen').classList.toggle('dark', l.shot === 'black');
-  $('s-shot').className = 'screen-img ' + l.shot;
-  $('s-shot').style.setProperty('--shot', l.shot === 'black' ? '#000' : '#fff');
-  $('s-shot').innerHTML = `<img src="images/${l.id}.webp" alt="">`;
-  $('s-tier').textContent = TIERS[l.tier];
+  $('hero').className = 'hero t' + l.tier;
+  $('top').className = $('top').className.replace(/t\d/, 't' + l.tier);
+  $('s-shot').className = 'shot ' + l.shot;
+  $('s-shot').innerHTML = `<img src="images/${l.id}.webp" alt="" ${fit}>`;
   $('s-name').textContent = l.name;
   $('s-cpu').textContent = `${l.cpu}, ${l.ram}, ${l.ssd}`;
   cancelAnimationFrame(tween);
   if (calm() || first) { shownPrice = l.price; $('s-price').textContent = jt(l.price); return; }
-  $('s-shot').firstChild.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: EASE });
+  $('s-shot').firstChild.animate([{ opacity: 0, translate: '24px 0' }, { opacity: 1, translate: '0 0' }], { duration: 420, easing: EASE });
   for (const [i, id] of ['s-tier', 's-name', 's-cpu'].entries()) $(id).animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: i * 40, easing: EASE, fill: 'backwards' });
   const from = shownPrice, t0 = performance.now();
   const step = t => {
@@ -328,16 +409,15 @@ function renderBudget() {
 /* Static bits */
 $('tabs').insertAdjacentHTML('beforeend', Object.entries(RANGES).map(([k, [n]]) => `<button data-range="${k}">${n} <small></small></button>`).join(''));
 $('tiers').innerHTML = Object.entries(TIERS).map(([k, n]) => `<button class="tier-btn t${k}" data-tier="${k}"><span class="dot"></span>${n} <small class="num">${LAPTOPS.filter(l => l.tier === +k).length}</small></button>`).join('')
-  + '<span class="sep"></span><button class="tier-btn" data-brand="intel">Intel</button><button class="tier-btn" data-brand="amd">AMD</button>';
+  + '<span class="sep"></span><button class="tier-btn" data-brand="intel"><span class="die intel"></span>Intel</button><button class="tier-btn" data-brand="amd"><span class="die"></span>AMD</button>';
 $('traps').innerHTML = TRAPS.map(t => `<article class="trap">
   <h3>${t.name}</h3><p class="cpu">${t.cpu}</p>
   <p class="claim" aria-label="Harga diklaim ${rp(t.claim)}">${rp(t.claim)}</p>
-  <p>${t.issue}</p><p><span class="lbl">Lebih masuk akal</span>${t.alt}</p>
+  <p>${t.issue}</p><p class="alt"><span class="lbl">Lebih masuk akal</span>${t.alt}</p>
   <div class="row">${t.altId ? `<button class="btn btn-line" data-open="${t.altId}">Lihat alternatifnya</button>` : ''}<a class="btn btn-line" href="${shopUrl(t.shopee)}" target="_blank" rel="noopener">Lihat listingnya ${icon('out')}</a></div>
 </article>`).join('');
 for (const el of document.querySelectorAll('[data-updated]')) el.textContent = tgl(UPDATED);
 $('n-new').textContent = LAPTOPS.filter(l => l.isNew).length;
-$('n-all').textContent = LAPTOPS.length;
 $('n-trap').textContent = TRAPS.length;
 
 /* Events */
@@ -410,6 +490,8 @@ addEventListener('resize', () => { movePill($('tabs')); movePill($('g-tabs')); }
 addEventListener('hashchange', checkHash);
 function checkHash() { const id = location.hash.slice(1); if (byId(id)) openDetail(id); }
 
+if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => $('top').classList.toggle('on-hero', e.isIntersecting), { rootMargin: '-68px 0px 0px' }).observe($('hero'));
+
 /* Init */
 for (const id of state.wish) cards.get(id).querySelector('.heart').setAttribute('aria-pressed', true);
 render();
@@ -431,7 +513,7 @@ if (!calm() && 'IntersectionObserver' in window) {
         continue;
       }
       el.animate([{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay, easing: EASE, fill: 'backwards' });
-      el.querySelectorAll('.bar i').forEach((b, i) => b.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 700, delay: delay + 120 + i * 50, easing: EASE, fill: 'backwards' }));
+      el.querySelectorAll('.bar .on').forEach((b, i) => b.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 700, delay: delay + 120 + i * 50, easing: EASE, fill: 'backwards' }));
     }
   });
   for (const el of cards.values()) io.observe(el);

@@ -11,7 +11,7 @@
   <meta property="og:url" content="https://irzi-shoegaze.github.io/Ultimate-Laptop-List-by-Shoegaze/">
   <meta property="og:image" content="https://irzi-shoegaze.github.io/Ultimate-Laptop-List-by-Shoegaze/images/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💻</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'><rect width='34' height='34' rx='9' fill='%2317142b'/><rect x='7' y='17' width='4' height='10' rx='2' fill='%23ff8d78'/><rect x='12.300' y='12' width='4' height='15' rx='2' fill='%23ffd03b'/><rect x='17.600' y='7' width='4' height='20' rx='2' fill='%2335d08e'/><rect x='22.900' y='14' width='4' height='13' rx='2' fill='%237fb0ff'/></svg>">
   <script>
     (() => {
       let t; try { t = JSON.parse(localStorage.getItem('theme')); } catch {}
@@ -20,8 +20,8 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Geist:wght@400;500;600&family=Geist+Mono&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261223">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..800&family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="style.css?v=20261223b">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -42,9 +42,9 @@
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z"/></symbol>
 </svg>
 
-<header class="top">
+<header class="top on-hero t1" id="top">
   <div class="wrap">
-    <a class="brand" href="./"><strong>Ultimate Laptop List</strong><span>by Shoegaze</span></a>
+    <a class="brand" href="./"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#17142b"/><rect x="7" y="17" width="4" height="10" rx="2" fill="#ff8d78"/><rect x="12.300" y="12" width="4" height="15" rx="2" fill="#ffd03b"/><rect x="17.600" y="7" width="4" height="20" rx="2" fill="#35d08e"/><rect x="22.900" y="14" width="4" height="13" rx="2" fill="#7fb0ff"/></svg><span><strong>Ultimate Laptop List</strong><small>by Shoegaze</small></span></a>
     <button class="icon-btn" id="theme" aria-label="Ganti tema terang atau gelap"><svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
     <button class="icon-btn" id="wish-btn" aria-label="Buka wishlist"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg><span class="count" id="wish-n" hidden>0</span></button>
     <button class="btn btn-line guide-btn" data-guide="setup" aria-label="Setup guide"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>Setup guide</span></button>
@@ -52,42 +52,33 @@
 </header>
 
 <main>
-  <section class="hero wrap">
-    <div>
-      <h1><span><i>Laptop yang</i></span><span><i>beneran worth it,</i></span><span><i>tanpa basa-basi</i></span></h1>
-      <p class="lead">Kurasi buat mahasiswa dan developer. Spek jujur, harga realistis, no sponsor. Geser budget kamu, pick terbaiknya muncul di layar.</p>
-      <div class="budget">
-        <div class="budget-row"><label for="budget">Budget maksimal</label><output id="budget-out" for="budget">Rp13 jt</output></div>
+  <section class="hero t1" id="hero">
+    <div class="wrap">
+      <div>
+        <h1><span><i>Laptop yang</i></span><span><i>beneran worth it,</i></span><span><i>tanpa basa-basi</i></span></h1>
+        <p class="lead">Kurasi buat mahasiswa dan developer. Spek jujur, harga realistis, no sponsor. Geser budget kamu, pick terbaiknya langsung muncul.</p>
+        <div class="facts">
+          <p>Update <b data-updated></b></p>
+          <button data-new><b id="n-new"></b> laptop baru masuk</button>
+          <a href="#waspada"><b id="n-trap"></b> listing jebakan</a>
+        </div>
+      </div>
+      <div class="map">
+        <div class="map-top">
+          <div><label for="budget">Budget maksimal</label><output id="budget-out" for="budget">Rp13 jt</output></div>
+          <div class="legend" id="legend"></div>
+          <button class="btn btn-main" id="budget-go"><span>Lihat <span id="budget-n" class="num">0</span> laptop di budget ini</span></button>
+        </div>
+        <div class="dots" id="dots" aria-hidden="true"></div>
         <input class="range" id="budget" type="range" min="9" max="20" step="1" value="13">
-        <button class="btn btn-main" id="budget-go"><span>Lihat <span id="budget-n" class="num">0</span> laptop di budget ini</span></button>
+        <div class="axis" id="axis" aria-hidden="true"></div>
       </div>
-    </div>
-    <div class="lap">
-      <div class="lid">
-        <button class="screen" id="screen">
-          <span class="screen-in">
-            <span class="screen-img" id="s-shot"></span>
-            <span class="screen-txt">
-              <span class="t" id="s-tier" style="display:block"></span>
-              <span class="n" id="s-name"></span>
-              <span class="p" id="s-price" style="display:block"></span>
-              <span class="c" id="s-cpu" style="display:block"></span>
-            </span>
-          </span>
-        </button>
-      </div>
-      <div class="deck" aria-hidden="true"></div>
+      <button class="pick" id="screen" aria-haspopup="dialog">
+        <span class="shot" id="s-shot"></span>
+        <span class="pick-txt"><span id="s-tier"></span><span id="s-name"></span><span id="s-price"></span><span id="s-cpu"></span></span>
+      </button>
     </div>
   </section>
-
-  <div class="wrap">
-    <div class="log">
-      <p>Update terakhir <b data-updated></b></p>
-      <p><span class="k" id="n-all"></span> laptop dikurasi</p>
-      <p><span class="k" id="n-new"></span> <button data-new>laptop baru masuk</button></p>
-      <p><span class="k" id="n-trap"></span> <a href="#waspada">listing jebakan ditandai</a></p>
-    </div>
-  </div>
 
   <section class="sec wrap" id="list">
     <h2 class="sec-h">Daftar laptop</h2>
@@ -102,35 +93,37 @@
       <div class="scroll-x"><div class="tabs" id="tabs" role="group" aria-label="Rentang harga"><span class="pill"></span></div></div>
       <div class="scroll-x tiers" id="tiers" role="group" aria-label="Tier dan merek chip"></div>
     </div>
-    <div class="status"><span id="result" class="num" aria-live="polite"></span><button class="link" id="reset" hidden>Reset filter</button></div>
+    <div class="status"><span id="result" class="num" aria-live="polite"></span><button class="link" id="reset" hidden>Reset filter</button><span class="key"><span class="m3"><i></i>bagus</span><span class="m2"><i></i>biasa</span><span class="m1"><i></i>lemah</span></span></div>
     <div class="grid" id="grid"></div>
     <div class="empty" id="empty" hidden><strong id="empty-t"></strong><p id="empty-p"></p><button class="btn btn-line" id="empty-reset">Reset filter</button></div>
   </section>
 
-  <section class="sec wrap" id="waspada">
-    <h2 class="sec-h">Listing yang jangan dipercaya mentah</h2>
-    <p class="sec-p">Harga termurah di judul Shopee sering bukan harga varian yang kamu mau. Dua ini kelihatan murah, tapi ada masalahnya.</p>
-    <div class="traps" id="traps"></div>
+  <section class="danger" id="waspada">
+    <div class="wrap">
+      <h2 class="sec-h">Listing yang jangan dipercaya mentah</h2>
+      <p class="sec-p">Harga termurah di judul Shopee sering bukan harga varian yang kamu mau. Dua ini kelihatan murah, tapi ada masalahnya.</p>
+      <div class="traps" id="traps"></div>
+    </div>
   </section>
 
   <section class="sec wrap">
     <h2 class="sec-h">Kalau bingung pilih chip</h2>
     <div class="chips">
-      <button data-find="225H"><strong>Core Ultra 5 225H</strong><span>Paling sesuai selera gw: Intel, kencang, murah. Cek varian 16GB-nya.</span><em>Lihat <svg class="i" aria-hidden="true"><use href="#i-right"/></svg></em></button>
-      <button data-find="AI 7 350"><strong>Ryzen AI 7 350</strong><span>Kandidat terkuat kedua, value bagus dan iGPU kencang. Listing Shopee-nya paling kotor, jadi teliti variannya.</span><em>Lihat <svg class="i" aria-hidden="true"><use href="#i-right"/></svg></em></button>
-      <button data-find="Lunar Lake"><strong>Core Ultra 226V dan 256V</strong><span>Paling irit di kubu Intel, tapi chip 2024 dan laptopnya kelas premium.</span><em>Lihat <svg class="i" aria-hidden="true"><use href="#i-right"/></svg></em></button>
-      <button data-find="255H"><strong>Core Ultra 7 255H</strong><span>Stretch pick di atas Rp15 jt untuk varian 8GB. Seri H kelas performa 28W, baterai bukan keunggulannya.</span><em>Lihat <svg class="i" aria-hidden="true"><use href="#i-right"/></svg></em></button>
+      <button class="intel" data-find="225H"><span class="chip" aria-hidden="true"><span>225H</span></span><strong>Core Ultra 5 225H</strong><span class="say">Paling sesuai selera gw: Intel, kencang, murah. Cek varian 16GB-nya.</span><em>Lihat <svg class="i" aria-hidden="true"><use href="#i-right"/></svg></em></button>
+      <button class="amd" data-find="AI 7 350"><span class="chip" aria-hidden="true"><span>AI 7<br>350</span></span><strong>Ryzen AI 7 350</strong><span class="say">Kandidat terkuat kedua, value bagus dan iGPU kencang. Listing Shopee-nya paling kotor, jadi teliti variannya.</span><em>Lihat <svg class="i" aria-hidden="true"><use href="#i-right"/></svg></em></button>
+      <button class="intel" data-find="Lunar Lake"><span class="chip" aria-hidden="true"><span>226V<br>256V</span></span><strong>Core Ultra 226V dan 256V</strong><span class="say">Paling irit di kubu Intel, tapi chip 2024 dan laptopnya kelas premium.</span><em>Lihat <svg class="i" aria-hidden="true"><use href="#i-right"/></svg></em></button>
+      <button class="intel" data-find="255H"><span class="chip" aria-hidden="true"><span>255H</span></span><strong>Core Ultra 7 255H</strong><span class="say">Stretch pick di atas Rp15 jt untuk varian 8GB. Seri H kelas performa 28W, baterai bukan keunggulannya.</span><em>Lihat <svg class="i" aria-hidden="true"><use href="#i-right"/></svg></em></button>
     </div>
   </section>
 
   <div class="wrap">
     <section class="notes">
-      <div>
+      <div class="buy">
         <h2>Sebelum checkout</h2>
         <ul><li>Wajib asuransi dan packing kayu (±Rp80–100rb)</li><li>Rekam video unboxing dari paket tersegel</li><li>Hindari Axioo, Advan, Tecno, Infinix</li></ul>
         <button class="btn btn-line" data-guide="tips">Baca tips lengkap</button>
       </div>
-      <div>
+      <div class="pc-setup">
         <h2>Debloat Windows 1 baris</h2>
         <div class="code"><div>PowerShell (Admin) <button data-copy="iwr -useb https://christitus.com/win | iex"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button></div><pre tabindex="0">iwr -useb https://christitus.com/win | iex</pre></div>
         <button class="btn btn-line" data-guide="setup">Buka panduan setup</button>
@@ -207,7 +200,7 @@
 <div class="toast" id="toast" role="status" popover="manual"></div>
 
 <noscript><p class="wrap">Aktifkan JavaScript buat lihat daftar laptopnya.</p></noscript>
-<script src="data.js?v=20261223"></script>
-<script src="app.js?v=20261223"></script>
+<script src="data.js?v=20261223b"></script>
+<script src="app.js?v=20261223b"></script>
 </body>
 </html>
