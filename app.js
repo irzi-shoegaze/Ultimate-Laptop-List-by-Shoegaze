@@ -38,6 +38,13 @@ const tgl = d => new Date(d + 'T00:00').toLocaleDateString('id-ID', { day: 'nume
 const shopUrl = s => 'https://shopee.co.id/product/' + s;
 const heavy = l => Math.max(1.5, Math.round(l.bat[0] * 4.5) / 10);
 const dec = n => n.toLocaleString('id-ID');
+// Selisih dengan harga sebelumnya, misalnya "Naik 2,1 jt"
+const moved = l => {
+  const d = l.was ? l.price - l.was[0] : 0;
+  return d && !l.habis ? `${d > 0 ? 'Naik' : 'Turun'} ${(Math.abs(d) / 1e6).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} jt` : '';
+};
+const dropped = l => l.was && l.price < l.was[0];
+const waMe = t => 'https://wa.me/6285770038502?text=' + encodeURIComponent(t);
 const brand = l => /intel/i.test(l.cpu) ? 'intel' : 'amd';
 
 const store = {
@@ -45,7 +52,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 
-const state = { range: 'all', tier: 0, brand: '', max: null, q: '', sort: 'tier', onlyWish: false, wish: new Set(store.get('wl', []).filter(byId)), cmp: [] };
+const state = { range: 'all', tier: 0, brand: '', max: null, q: '', sort: 'tier', onlyWish: false, ready: false, wish: new Set(store.get('wl', []).filter(byId)), cmp: [] };
 
 /* Suara: disintesis langsung, mati sampai pengunjung menyalakannya */
 const snd = {
@@ -106,21 +113,21 @@ const specs = l => `<dl class="specs">
 
 const cards = new Map(LAPTOPS.map(l => {
   const el = document.createElement('article');
-  el.className = 'card';
+  el.className = l.habis ? 'card gone' : 'card';
   el.dataset.id = l.id;
   el.innerHTML = `
     <button class="pic" data-act="open" aria-haspopup="dialog" aria-label="Detail ${l.name}">
       <img src="${cutout(l)}" alt="" width="600" height="480" loading="lazy" decoding="async">
       <span class="peek"><span>Baterai<b>~${l.bat[1]} jam</b></span><span>Berat<b>${dec(l.weight)} kg</b></span><span>Gaming<b>${l.gaming}/5</b></span></span>
+      ${l.habis ? '<span class="flag">Stok habis</span>' : l.verify ? '<span class="flag">Cek varian</span>' : ''}
     </button>
-    ${l.habis ? '<span class="flag">Stok habis</span>' : l.verify ? '<span class="flag">Cek varian</span>' : ''}
     <div class="quick">
       <button class="icon-btn cmp" data-act="cmp" aria-pressed="false" aria-label="Bandingkan ${l.name}" title="Bandingkan">${icon('scale')}</button>
       <button class="icon-btn heart" data-act="wish" aria-pressed="false" aria-label="Simpan ${l.name} ke wishlist" title="Wishlist">${icon('heart')}</button>
     </div>
     <h4><button data-act="open" aria-haspopup="dialog" tabindex="-1">${l.name}</button></h4>
     <p class="sub">${l.cpu}, ${l.ram.split(' ')[0]}</p>
-    <p class="price">${jt(l.price)}</p>`;
+    <p class="price">${jt(l.price)}${moved(l) ? `<small class="${dropped(l) ? 'down' : ''}">${moved(l)}</small>` : ''}</p>`;
   return [l.id, el];
 }));
 
@@ -148,6 +155,7 @@ const matches = (l, q) => {
 function filtered() {
   return LAPTOPS.filter(l => RANGES[state.range][1](l)
     && (!state.onlyWish || state.wish.has(l.id))
+    && (!state.ready || !l.habis)
     && (!state.tier || l.tier === state.tier)
     && (!state.brand || brand(l) === state.brand)
     && (!state.max || l.price <= state.max)
@@ -193,9 +201,10 @@ function renderTools(n) {
   $('sort').value = state.sort;
   if ($('search').value !== state.q) $('search').value = state.q;
   $('result').textContent = `${n} dari ${LAPTOPS.length} laptop${state.max ? `, maksimal Rp${state.max / 1e6} jt` : ''}`;
-  $('reset').hidden = !(state.range !== 'all' || state.tier || state.brand || state.max || state.q || state.onlyWish);
+  $('reset').hidden = !(state.range !== 'all' || state.tier || state.brand || state.max || state.q || state.onlyWish || state.ready);
   $('wish-n').textContent = state.wish.size;
   $('wish-btn').setAttribute('aria-pressed', state.onlyWish);
+  $('ready-btn').setAttribute('aria-pressed', state.ready);
 }
 
 function movePill(tabs) {
@@ -205,7 +214,7 @@ function movePill(tabs) {
   pill.style.transform = `translateX(${on.offsetLeft}px)`;
 }
 
-function reset() { Object.assign(state, { range: 'all', tier: 0, brand: '', max: null, q: '', onlyWish: false }); }
+function reset() { Object.assign(state, { range: 'all', tier: 0, brand: '', max: null, q: '', onlyWish: false, ready: false }); }
 
 function toList() { $('list').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); }
 
@@ -265,7 +274,8 @@ function openCompare() {
   if (ls.length < 2) return;
   const row = (label, show, score, dir) => {
     const vals = score && ls.map(score), top = score && Math[dir](...vals), tie = score && vals.every(v => v === top);
-    return `<tr><th scope="row">${label}</th>${ls.map(l => `<td class="num"><span class="${score && !tie && score(l) === top ? 'best' : ''}">${show(l)}</span></td>`).join('')}</tr>`;
+    const same = ls.every(l => show(l) === show(ls[0]));
+    return `<tr${same ? ' class="same"' : ''}><th scope="row">${label}</th>${ls.map(l => `<td class="num"><span class="${score && !tie && score(l) === top ? 'best' : ''}">${show(l)}</span></td>`).join('')}</tr>`;
   };
   const ul = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
   $('cmp-table').style.setProperty('--n', ls.length);
@@ -282,7 +292,20 @@ function openCompare() {
     ${row('Gaming', l => `${l.gaming}/5`, l => l.gaming, 'max')}
     ${row('Kelebihan', l => ul(l.pros))}${row('Kekurangan', l => ul(l.cons))}
   </tbody>`;
+  history.replaceState(null, '', '#banding=' + state.cmp.join());
   show($('compare'));
+}
+$('only-diff').addEventListener('change', e => $('cmp-table').classList.toggle('only-diff', e.target.checked));
+$('cmp-share').addEventListener('click', () => share('Bandingin laptop ini', location.href));
+$('compare').addEventListener('close', () => history.replaceState(null, '', location.pathname + location.search));
+
+async function share(title, url) {
+  // Menu bagikan bawaan dipakai di HP, di komputer link-nya langsung disalin
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try { return await navigator.share({ title, url }); } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(url); toast('Link disalin'); }
+  catch { toast('Gagal menyalin link'); }
 }
 
 /* Dialogs */
@@ -298,6 +321,12 @@ for (const d of document.querySelectorAll('dialog')) {
   d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) hide(d); });
   d.addEventListener('cancel', e => { if (e.target === d) { e.preventDefault(); hide(d); } });
 }
+
+// Laptop yang masih ada dan paling dekat: harga, tier, gaming, baterai, berat
+const near = l => LAPTOPS.filter(x => x !== l && !x.habis)
+  .map(x => [Math.abs(x.price - l.price) / 1.5e6 + Math.max(0, x.tier - 2) * .4 + Math.abs(x.gaming - l.gaming) * .8
+    + Math.abs(x.bat[1] - l.bat[1]) / 6 + Math.abs(x.weight - l.weight) * 1.5 + (x.ram.split(' ')[0] === l.ram.split(' ')[0] ? 0 : .8), x])
+  .sort((a, b) => a[0] - b[0]).slice(0, 3).map(x => x[1]);
 
 let current = null;
 function openDetail(id, from) {
@@ -319,13 +348,15 @@ function openDetail(id, from) {
       <div>
         <p class="d-say"><b>${TIERS[l.tier]}.</b> ${TIER_SAY[l.tier]}</p>
         <p class="d-price">${rp(l.price)}</p>
-        <p class="d-meta">${l.habis ? 'Stok habis. Ini harga terakhir, dicek' : 'Harga dicek'} ${tgl(l.checked)}${l.store ? `, ${l.store}` : ''}.${l.habis ? '' : ' Bisa berubah sewaktu-waktu.'}</p>
+        ${moved(l) ? `<p class="d-was"><b class="${dropped(l) ? 'down' : ''}">${moved(l)}</b> dari ${rp(l.was[0])} (${tgl(l.was[1])})</p>` : ''}
+        <p class="d-meta">${l.habis ? 'Stok habis. Ini harga terakhir, dicek' : 'Harga dicek'} ${tgl(l.checked)}${l.store ? `, ${l.store}` : ''}.${l.habis ? '' : ' Bisa berubah sewaktu-waktu.'} <a class="link" href="${waMe(l.habis ? `Halo, gw nemu ${l.name} yang masih ada stoknya. Link: ` : `Halo, link atau harga ${l.name} udah beda. ${url}`)}" target="_blank" rel="noopener">${l.habis ? 'Nemu yang masih jual? Kabarin' : 'Harga beda atau link mati? Kabarin'}</a></p>
         ${specs(l)}
         ${meters(l)}
         <p class="d-meta">Baterai beban berat ~${dec(heavy(l))} jam. Semua angka baterai perkiraan.</p>
       </div>
       <div class="pc"><h3>Kelebihan</h3><ul>${l.pros.map(p => `<li>${icon('check')}<span>${p}</span></li>`).join('')}</ul></div>
       <div class="pc con"><h3>Kekurangan</h3><ul>${l.cons.map(p => `<li>${icon('x')}<span>${p}</span></li>`).join('')}</ul></div>
+      <section class="near"><h3>${l.habis ? 'Gantinya yang masih ada' : 'Yang mirip'}</h3><div>${near(l).map(x => `<button data-open="${x.id}"><img src="${cutout(x)}" alt="" loading="lazy"><span><b>${x.name}</b>${jt(x.price)}, ${TIERS[x.tier]}</span></button>`).join('')}</div></section>
       <button class="d-setup"><span><b>Udah beli yang ini?</b> Ada 4 langkah setup biar langsung enteng dari hari pertama.</span>${icon('right')}</button>
     </div>
     <div class="d-links">
@@ -406,6 +437,12 @@ const PRESETS = {
 };
 const say = v => v === 0 ? 'nggak penting' : v < 4 ? 'sedikit' : v < 8 ? 'penting' : 'wajib';
 const dial = { ...PRESETS['Kuliah harian'] };
+// Setelan dari link yang dibagikan, misalnya ?pedal=15-8-9-0
+{
+  const v = (new URLSearchParams(location.search).get('pedal') || '').split('-');
+  if (v.length === 4 && v.every(x => /^\d{1,2}$/.test(x)))
+    Object.keys(KNOBS).forEach((k, i) => { dial[k] = Math.min(KNOBS[k].max, Math.max(KNOBS[k].min, +v[i])); });
+}
 const SWEEP = 270;
 const knobEls = {};
 let dragging = false;
@@ -497,7 +534,7 @@ function retune() {
   ranked = ready.filter(l => l.price <= dial.budget * 1e6).sort((a, b) => score(b) - score(a) || b.price - a.price);
   pos = 0;
   for (const b of $('presets').children) b.setAttribute('aria-pressed', Object.entries(PRESETS[b.textContent]).every(([k, v]) => dial[k] === v));
-  const n = LAPTOPS.filter(l => l.price <= dial.budget * 1e6).length;
+  const n = LAPTOPS.filter(l => !l.habis && l.price <= dial.budget * 1e6).length;
   $('budget-go').textContent = `Lihat ${n} laptop di budget ini`;
   // Selama knob ditarik, hasil berganti paling cepat tiap 180 ms supaya tidak berkedip
   if (!dragging) return flush();
@@ -593,6 +630,7 @@ $('presets').addEventListener('click', e => {
   retune();
 });
 $('stomp').addEventListener('click', stomp);
+$('dial-share').addEventListener('click', () => share('Setelan pedal laptop gw', `${location.origin}${location.pathname}?pedal=${Object.keys(KNOBS).map(k => dial[k]).join('-')}`));
 $('picks').addEventListener('click', e => {
   const b = e.target.closest('[data-pick]');
   if (!b) return;
@@ -620,8 +658,9 @@ $('f-range').addEventListener('change', e => { state.range = e.target.value; ren
 $('f-tier').addEventListener('change', e => { state.tier = +e.target.value; render(); });
 $('f-brand').addEventListener('change', e => { state.brand = e.target.value; render(); });
 for (const id of ['reset', 'empty-reset']) $(id).addEventListener('click', () => { reset(); render(); });
-$('budget-go').addEventListener('click', () => { reset(); state.max = dial.budget * 1e6; render(); toList(); });
+$('budget-go').addEventListener('click', () => { reset(); state.max = dial.budget * 1e6; state.ready = true; render(); toList(); });
 for (const id of ['amp', 'amp-more']) $(id).addEventListener('click', () => openDetail(shown.id, $('amp-img').lastElementChild));
+$('ready-btn').addEventListener('click', () => { state.ready = !state.ready; render(); });
 $('wish-btn').addEventListener('click', () => { state.onlyWish = !state.onlyWish; render(); });
 $('cmp-clear').addEventListener('click', () => { state.cmp = []; renderTray(); });
 $('cmp-go').addEventListener('click', openCompare);
@@ -728,7 +767,12 @@ $('theme').addEventListener('click', e => {
 });
 addEventListener('resize', () => movePill($('g-tabs')));
 addEventListener('hashchange', checkHash);
-function checkHash() { const id = location.hash.slice(1); if (byId(id)) openDetail(id); }
+function checkHash() { const id = location.hash.slice(1); if (byId(id)) return openDetail(id);
+  if (!id.startsWith('banding=')) return;
+  state.cmp = [...new Set(id.slice(8).split(','))].filter(byId).slice(0, 3);
+  renderTray();
+  openCompare();
+}
 
 /* Init */
 for (const id of state.wish) cards.get(id).querySelector('.heart').setAttribute('aria-pressed', true);

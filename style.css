@@ -59,6 +59,8 @@ h1 { font-size: clamp(34px, 4.3vw, 60px); font-weight: 700; letter-spacing: -.02
 .presets button:active { transform: scale(.95); }
 .presets [aria-pressed=true] { background: var(--ink); color: var(--bg); }
 
+.dial-share { min-height: 44px; font-size: 14px; }
+.dial-share:hover { color: #ffe1ec; } .dial-share:focus-visible { outline-color: #fff; }
 .stage { grid-area: stage; background: var(--tile); border-radius: 24px; padding: 22px 26px 24px; display: flex; flex-direction: column; min-width: 0; }
 .amp { flex: 1; display: block; position: relative; min-height: 200px; border-radius: 14px; }
 .amp-img { position: absolute; inset: 0; }
@@ -176,6 +178,10 @@ h1 { font-size: clamp(34px, 4.3vw, 60px); font-weight: 700; letter-spacing: -.02
 .card h4 button { font: inherit; }
 .card .sub { color: var(--mut); font-size: 14.5px; margin-top: 3px; }
 .card .price { font: 700 23px/1.2 var(--disp); margin-top: 7px; }
+.card .price small { font: 500 13.5px Onest, sans-serif; color: var(--mut); margin-left: 8px; white-space: nowrap; }
+.card .price .down, .d-was .down { color: var(--hot); }
+.gone .pic img { opacity: .45; filter: grayscale(1); }
+.gone .price { color: var(--mut); text-decoration: line-through; text-decoration-thickness: 1px; }
 .empty { text-align: center; padding: 72px 16px; border-top: 1px solid var(--line); }
 .empty strong { font: 700 26px var(--disp); }
 .empty p { color: var(--mut); margin: 6px 0 20px; }
@@ -268,6 +274,15 @@ html:has(dialog[open]) { overflow: hidden; padding-right: var(--sbw, 0); }
 .d-say b { color: var(--hot); font-weight: 700; }
 .d-price { font: 700 42px/1 var(--disp); margin: 14px 0 8px; }
 .d-meta { color: var(--mut); font-size: 14px; }
+.d-was { font-size: 15px; margin-bottom: 6px; }
+.d-was b { font-weight: 600; }
+.near { grid-column: 1 / -1; }
+.near h3 { font-size: 19px; margin-bottom: 10px; }
+.near > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.near button { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 10px 14px 10px 10px; border-radius: 14px; background: var(--tile); font-size: 14px; line-height: 1.35; transition: background .2s; }
+.near button:hover { background: var(--line); }
+.near img { width: 74px; height: 56px; object-fit: contain; flex: none; }
+.near b { display: block; font-weight: 600; font-size: 15px; }
 .d-note { margin-top: 14px; padding: 13px 16px; border-radius: 12px; background: var(--tile); font-size: 15px; }
 .d-note.warn { background: var(--warn-bg); }
 .specs { display: grid; grid-template-columns: 52px 1fr; gap: 8px 12px; margin-top: 18px; font-size: 15px; }
@@ -286,6 +301,11 @@ html:has(dialog[open]) { overflow: hidden; padding-right: var(--sbw, 0); }
 .pc.con .i { color: var(--mut); }
 .d-links { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 28px 20px; background: var(--card); border-top: 1px solid var(--line); }
 .full { margin: auto; width: min(1100px, 100% - 32px); max-height: calc(100dvh - 32px); border-radius: 26px; overflow: auto; }
+.cmp-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; padding: 0 28px 14px; font-size: 15px; }
+.diff { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.diff input { width: 22px; height: 22px; accent-color: var(--pink); }
+.cmp-bar .link { min-height: 44px; }
+.only-diff .same { display: none; }
 .cmp-scroll { overflow-x: auto; padding: 0 28px 28px; }
 .cmp-t { border-collapse: collapse; width: 100%; table-layout: fixed; min-width: 620px; font-size: 15px; }
 .cmp-t th:first-child { width: 128px; }
@@ -364,6 +384,7 @@ html:has(dialog[open]) { overflow: hidden; padding-right: var(--sbw, 0); }
   .cards, .flat .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 12px; }
   .d-body { grid-template-columns: minmax(0, 1fr); padding-inline: 20px; }
   .d-head { padding-left: 20px; } .d-links { padding-inline: 20px; }
+  .near > div { grid-template-columns: minmax(0, 1fr); }
   .buy { grid-template-columns: minmax(0, 1fr); }
   [data-theme=light] .slip-box { padding-inline: 20px; }
   .slip-box { width: 100%; max-width: 440px; margin-inline: auto; }
@@ -393,7 +414,8 @@ html:has(dialog[open]) { overflow: hidden; padding-right: var(--sbw, 0); }
   .d-links .btn { flex: 1 1 auto; padding-inline: 14px; }
   .tray { width: calc(100% - 20px); justify-content: space-between; }
   .slots { gap: 4px; } .slot { width: 44px; height: 44px; } .tray .btn { padding-inline: 12px; font-size: 14px; }
-  .cmp-scroll { padding-inline: 20px; }
+  .cmp-scroll, .cmp-bar { padding-inline: 20px; }
+  .card .price small { display: block; margin: 2px 0 0; }
   .cmp-t { min-width: calc(78px + var(--n) * 128px); font-size: 14px; }
   .cmp-t th:first-child { width: 78px; position: sticky; left: 0; background: var(--card); }
   .cmp-t thead th { font-size: 15px; } .cmp-t th, .cmp-t td { padding-right: 10px; }
