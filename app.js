@@ -135,14 +135,14 @@ const cards = new Map(LAPTOPS.map(l => {
 const groups = {};
 function group(key, title, say) {
   const g = groups[key] ??= Object.assign(document.createElement('div'), { className: title ? 'group' : 'group flat' });
-  if (!g.firstChild) g.innerHTML = (title ? `<div class="g-head"><h3>${title} <small></small></h3><p>${say}</p></div>` : '') + '<div class="cards"></div>';
+  if (!g.firstChild) g.innerHTML = (title ? `<div class="g-head"><h3>${title} <small></small></h3><p>${say}</p><button class="link g-all" data-all aria-expanded="false">Lihat semua</button></div>` : '') + '<div class="cards"></div>';
   return g;
 }
 function layout(list) {
   const fill = (g, ls) => {
     g.lastElementChild.replaceChildren(...ls.map(l => cards.get(l.id)));
     const n = g.querySelector('.g-head small');
-    if (n) n.textContent = ls.length;
+    if (n) { n.textContent = ls.length; g.querySelector('.g-all').hidden = ls.length < 3; }
     return g;
   };
   if (!list.length) return [];
@@ -325,6 +325,23 @@ function hide(d) {
 for (const d of document.querySelectorAll('dialog')) {
   d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) hide(d); });
   d.addEventListener('cancel', e => { if (e.target === d) { e.preventDefault(); hide(d); } });
+  // Di HP pop up-nya bisa ditarik ke bawah lewat judulnya buat nutup
+  let y0 = null, dy = 0;
+  d.addEventListener('touchstart', e => { y0 = innerWidth <= 560 && e.touches.length === 1 && e.target.closest('.d-head') ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+  d.addEventListener('touchmove', e => {
+    if (y0 == null) return;
+    dy = Math.max(0, e.touches[0].clientY - y0);
+    d.style.transition = 'none';
+    d.style.transform = `translateY(${dy}px)`;
+  }, { passive: true });
+  const drop = e => {
+    if (y0 == null) return;
+    y0 = null;
+    d.style.transition = d.style.transform = '';
+    if (e.type === 'touchend' && dy > 90) hide(d);
+  };
+  d.addEventListener('touchend', drop);
+  d.addEventListener('touchcancel', drop);
 }
 
 // Laptop yang masih ada dan paling dekat: harga, tier, gaming, baterai, berat
@@ -405,12 +422,13 @@ function setTab(t) {
     $('panel-' + b.dataset.tab).hidden = b.dataset.tab !== t;
   }
   movePill($('g-tabs'));
+  $('guide').scrollTop = 0;
 }
 function openGuide(t, n) {
   show($('guide'));
   setTab(t);
   const art = n && $('panel-' + t).querySelectorAll('article')[n];
-  if (art) $('guide').scrollTop = art.offsetTop - 76;
+  if (art) $('guide').scrollTop = art.offsetTop - $('g-tabs').offsetHeight - $('guide').querySelector('.d-head').offsetHeight - 8;
 }
 
 let toastT;
@@ -710,9 +728,9 @@ onSwipe($('detail'), '.d-pic', stepDetail);
 if ('IntersectionObserver' in window) {
   // Tandai bagian yang sedang dilihat di navigasi bawah
   const links = [...$('dock').children], io = new IntersectionObserver(es => {
-    for (const e of es) if (e.isIntersecting) for (const a of links) a.hash === '#' + e.target.id ? a.setAttribute('aria-current', true) : a.removeAttribute('aria-current');
+    for (const e of es) if (e.isIntersecting) for (const a of links) a.hash === (e.target.id === 'checkout' ? '#nabung' : '#' + e.target.id) ? a.setAttribute('aria-current', true) : a.removeAttribute('aria-current');
   }, { rootMargin: '-45% 0px -54% 0px' });
-  for (const a of links) io.observe(document.querySelector(a.hash));
+  for (const id of ['hero', 'list', 'checkout', 'tes', 'setup']) io.observe($(id));
 }
 $('ready-btn').addEventListener('click', () => { state.ready = !state.ready; render(); });
 $('wish-btn').addEventListener('click', () => { state.onlyWish = !state.onlyWish; render(); });
@@ -775,11 +793,17 @@ $('g-tabs').addEventListener('keydown', e => {
   $('tab-' + t).focus();
 });
 document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-rm], [data-open], [data-guide], [data-tab], [data-copy], [data-step]');
+  const b = e.target.closest('[data-rm], [data-all], [data-open], [data-guide], [data-tab], [data-copy], [data-step]');
   if (!b) return;
   const d = b.dataset;
   if (d.rm) toggleCmp(d.rm);
   if (d.open) openDetail(d.open);
+  if ('all' in d) {
+    const g = b.closest('.group'), open = g.classList.toggle('open');
+    b.setAttribute('aria-expanded', open);
+    b.textContent = open ? 'Ringkas' : 'Lihat semua';
+    if (!open && g.getBoundingClientRect().top < 0) g.scrollIntoView({ behavior: 'instant' });
+  }
   if (d.step) stepDetail(+d.step);
   if (d.guide) openGuide(d.guide, +d.art);
   if (d.tab) setTab(d.tab);

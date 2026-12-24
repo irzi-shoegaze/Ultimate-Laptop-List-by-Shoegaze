@@ -154,6 +154,7 @@ h1 { font-size: clamp(34px, 4.3vw, 60px); font-weight: 700; letter-spacing: -.02
 .g-head { align-self: start; position: sticky; top: 92px; }
 .g-head h3 { font-size: 27px; font-weight: 700; }
 .g-head small { font: 500 16px Onest, sans-serif; color: var(--mut); margin-left: 4px; }
+.g-all { display: none; }
 .g-head p { color: var(--mut); margin-top: 8px; font-size: 15px; }
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px 20px; }
 .flat .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -340,6 +341,7 @@ dialog.closing::backdrop { opacity: 0; transition: opacity .18s; }
 html:has(dialog[open]) { overflow: hidden; padding-right: var(--sbw, 0); }
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes up { from { transform: translateY(100%); } }
 @keyframes slide { from { transform: translateX(100%); } }
 .sheet { margin: auto; width: min(1060px, 100% - 32px); max-height: min(860px, 100dvh - 32px); border-radius: 26px; overflow: auto; overscroll-behavior: contain; }
 .sheet[open], .full[open] { animation: rise .4s var(--ease); }
@@ -401,7 +403,7 @@ html:has(dialog[open]) { overflow: hidden; padding-right: var(--sbw, 0); }
 .drawer { margin: 0 0 0 auto; width: min(560px, 100%); height: 100dvh; overflow: auto; }
 .drawer[open] { animation: slide .45s var(--ease); }
 .g-body { padding: 4px 28px 40px; }
-.tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; background: var(--tile); border-radius: 12px; padding: 4px; }
+.tabs { position: sticky; top: 69px; z-index: 2; box-shadow: 0 0 0 6px var(--card); display: grid; grid-template-columns: 1fr 1fr; background: var(--tile); border-radius: 12px; padding: 4px; }
 .tabs button { position: relative; min-height: 42px; text-align: center; font-weight: 600; font-size: 15px; border-radius: 9px; }
 .tabs .pill { position: absolute; left: 0; top: 4px; bottom: 4px; border-radius: 9px; background: var(--ink); transition: transform .4s var(--ease), width .4s var(--ease); }
 .tabs [aria-selected=true] { color: var(--bg); }
@@ -474,7 +476,7 @@ html:has(dialog[open]) { overflow: hidden; padding-right: var(--sbw, 0); }
   .cards, .flat .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 12px; }
   .d-body { grid-template: none / minmax(0, 1fr); padding-inline: 20px; }
   .d-body > :nth-child(2) { grid-column: auto; grid-row: auto; }
-  .tes-btn, .setup-btn { display: none; }
+  .tes-btn { display: none; }
   body { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
   body.has-tray { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
   .dock { position: fixed; z-index: 19; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, 1fr); padding: 5px 6px calc(5px + env(safe-area-inset-bottom)); background: var(--card); border-top: 1px solid var(--line); }
@@ -516,18 +518,46 @@ html:has(dialog[open]) { overflow: hidden; padding-right: var(--sbw, 0); }
   .t-act .btn { flex: 1; }
   /* Tiap tier jadi baris geser, jadi halamannya tidak kepanjangan */
   .group:not(.flat) { padding-block: 26px; }
-  .group:not(.flat) .cards { display: flex; gap: 12px; margin-inline: -16px; padding: 3px 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none; overscroll-behavior-x: contain; }
-  .group:not(.flat) .card { flex: 0 0 62%; scroll-snap-align: start; }
-  .group:not(.flat) .pic { aspect-ratio: 5 / 4; }
+  .group:not(.flat, .open) .cards { display: flex; gap: 12px; margin-inline: -16px; padding: 3px 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .group:not(.flat, .open) .card { flex: 0 0 62%; scroll-snap-align: start; }
+  .group:not(.flat, .open) .pic { aspect-ratio: 5 / 4; }
   .brand small { display: block; }
   .brand { min-width: 0; font-size: 16px; gap: 9px; }
-  .top { gap: 0; } .top .icon-btn { width: 40px; }
+  .top { gap: 0; padding-block: 10px; } .top .icon-btn { width: 40px; }
+  .brand svg { width: 32px; }
+  .setup-btn { min-height: 44px; padding: 0 14px; margin: 0 2px 0 6px; font-size: 14px; } .setup-btn span { display: none; }
+  /* Pedal dipadatkan supaya semua knob kelihatan bareng hasilnya */
+  .hero { gap: 16px; padding-top: 4px; }
+  .intro { gap: 8px; } .lead { font-size: 15px; line-height: 1.45; } .presets { margin-top: 4px; }
+  .stage { gap: 8px 14px; padding: 12px; }
+  .amp { min-height: 104px; } .amp-txt { min-height: 118px; } .amp-price { margin-top: 3px; }
+  .pedal { gap: 8px; padding: 24px 20px 18px; } .pedal::before { height: 16px; }
+  .lcd { margin-inline: 8px; padding: 6px 16px; } .lcd output { font-size: 29px; }
+  .screw:nth-of-type(n+3) { display: none; }
+  .k-main { --d: 168px; } .k-row { --d: 78px; } .k-row p { font-size: 14px; }
+  .p-name { font-size: 26px; } .p-name small { margin-top: 3px; } .pedal .stomp i { width: 56px; height: 56px; }
+  .sec { padding-top: 56px; } .sec-top { margin-bottom: 18px; }
+  .buy { gap: 22px; } .buy-h { gap: 18px; } .twin b { margin-bottom: 8px; }
+  .buy li { padding: 14px 0; } .buy li b { font-size: 20px; } .buy ul { margin-bottom: 16px; }
+  .setup { margin-top: 56px; } .setup-top { margin-bottom: 22px; }
+  .g-head { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; } .g-head p { grid-column: 1 / -1; margin-top: 2px; }
+  .g-all { display: block; grid-area: 1 / 2; min-height: 44px; font-size: 15px; font-weight: 500; }
   .card h4 { font-size: 16px; } .card .price { font-size: 20px; } .card .sub { font-size: 13.5px; }
   .pic { aspect-ratio: 1; border-radius: 14px; }
   .pic img { inset: 24% 8% 8%; width: 84%; height: 68%; }
   .flag { top: auto; bottom: 8px; left: 8px; }
   .quick { left: 2px; right: 2px; top: 2px; justify-content: space-between; }
   .sheet, .full { width: 100%; max-height: 94dvh; margin: auto 0 0; border-radius: 22px 22px 0 0; }
+  /* Semua pop up naik dari bawah dan bisa ditarik turun */
+  .drawer { width: 100%; height: 92dvh; margin: auto 0 0; border-radius: 22px 22px 0 0; }
+  .sheet[open], .full[open], .drawer[open] { animation: up .38s var(--ease); }
+  .sheet, .full, .drawer { overscroll-behavior: contain; transition: transform .18s ease-out; }
+  dialog.closing { transform: translateY(100%); opacity: 1; transition: transform .18s ease-in; }
+  .d-head { touch-action: none; padding-top: 20px; }
+  .d-head::before { content: ""; position: absolute; left: 50%; top: 8px; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--line); }
+  .tabs { top: 75px; }
+  .g-body { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+  .drawer .code pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .d-head h2 { font-size: 20px; }
   .d-price { font-size: 36px; }
   .d-links .btn { flex: 1 1 auto; padding-inline: 14px; }
@@ -540,6 +570,12 @@ html:has(dialog[open]) { overflow: hidden; padding-right: var(--sbw, 0); }
   .cmp-t thead th { font-size: 15px; } .cmp-t th, .cmp-t td { padding-right: 10px; }
   .cmp-t .best { margin-left: 0; padding-inline: 6px; }
   .g-body { padding-inline: 20px; }
+}
+@media (max-width: 560px) and (max-height: 780px) {
+  .k-main { --d: 146px; } .pedal { gap: 5px; padding-block: 22px 14px; }
+}
+@media (max-width: 430px) {
+  .brand small { display: none; } .brand span { max-width: 6.4em; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after, ::backdrop { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
