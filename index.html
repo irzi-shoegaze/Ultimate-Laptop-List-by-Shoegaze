@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500..800&family=Onest:wght@400..700&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261224">
+  <link rel="stylesheet" href="style.css?v=20261224c">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -47,7 +47,8 @@
 
 <header class="top wrap" id="top">
   <a class="brand" href="./"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#d3216a"/><circle cx="17" cy="17" r="10" fill="#1b161d"/><path d="M17 17 22.500 10.500" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg><span>Ultimate Laptop List <small>by Shoegaze</small></span></a>
-  <nav aria-label="Bagian halaman"><a href="#list">Daftar</a><a href="#waspada">Listing jebakan</a><a href="#chip">Pilih chip</a><button data-guide="setup">Panduan setup</button></nav>
+  <nav aria-label="Bagian halaman"><a href="#list">Daftar</a><a href="#chip">Pilih chip</a></nav>
+  <a class="btn setup-btn" href="#setup"><span class="lg">Panduan setup</span><span class="sm">Setup</span></a>
   <button class="icon-btn" id="sound" aria-pressed="false" aria-label="Suara pedal"><svg class="i off" aria-hidden="true"><use href="#i-mute"/></svg><svg class="i on" aria-hidden="true"><use href="#i-sound"/></svg></button>
   <button class="icon-btn" id="theme" aria-label="Ganti tema terang atau gelap"><svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
 </header>
@@ -66,7 +67,8 @@
         <div aria-live="polite"><p class="amp-tier" id="amp-tier"></p><h2 id="amp-name"></h2><p class="amp-cpu" id="amp-cpu"></p></div>
         <p class="amp-price" id="amp-price"></p>
       </div>
-      <div class="amp-foot"><ul class="facts" id="amp-facts"></ul><button class="btn btn-main" id="budget-go"></button></div>
+      <div class="amp-foot"><ul class="facts" id="amp-facts"></ul><button class="btn btn-line" id="amp-more" aria-haspopup="dialog">Detail</button><button class="btn btn-main" id="budget-go"></button></div>
+      <div class="picks" id="picks" role="group" aria-label="Kandidat teratas"></div>
     </div>
 
     <div class="pedal" id="pedal" role="group" aria-label="Pengatur pilihan laptop">
@@ -102,11 +104,6 @@
     <div class="empty" id="empty" hidden><strong id="empty-t"></strong><p id="empty-p"></p><button class="btn btn-line" id="empty-reset">Reset filter</button></div>
   </section>
 
-  <section class="sec wrap" id="waspada">
-    <div class="sec-top"><h2 class="sec-h">Listing yang jangan dipercaya mentah</h2><p>Harga termurah di judul Shopee sering bukan harga varian yang kamu mau. Dua ini kelihatan murah, tapi ada masalahnya.</p></div>
-    <div class="traps" id="traps"></div>
-  </section>
-
   <section class="sec wrap" id="chip">
     <div class="sec-top"><h2 class="sec-h">Kalau bingung pilih chip</h2></div>
     <ul class="chips">
@@ -117,13 +114,24 @@
     </ul>
   </section>
 
-  <section class="sec wrap last">
-    <div class="buy"><h2>Sebelum checkout</h2>
-      <ul><li>Wajib asuransi dan packing kayu (±Rp80–100rb)</li><li>Rekam video unboxing dari paket tersegel</li><li>Hindari Axioo, Advan, Tecno, Infinix</li></ul>
-      <button class="btn btn-line" data-guide="tips">Baca tips lengkap</button></div>
-    <div class="after"><h2>Setelah laptopnya nyala</h2><p>Buang bloatware bawaan Windows dengan satu baris di PowerShell (Admin).</p>
-      <div class="code"><pre tabindex="0">iwr -useb https://christitus.com/win | iex</pre><button data-copy="iwr -useb https://christitus.com/win | iex"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button></div>
-      <button class="btn btn-line" data-guide="setup">Buka panduan setup</button></div>
+  <section class="setup" id="setup">
+    <div class="wrap">
+      <div class="setup-top"><h2 class="sec-h">Laptop baru nyampe? Jangan langsung dipakai.</h2>
+        <p>Beresin 4 hal ini dulu biar Windows-nya enteng dan bersih. Injak pedalnya tiap satu langkah selesai.</p>
+        <p class="prog" id="prog" aria-live="polite"></p></div>
+      <ol class="board">
+      <li class="step" data-step-n="0"><i class="led" aria-hidden="true"></i><b class="num" aria-hidden="true">1</b><div class="s-txt"><h3>Buang bawaan pabrik</h3><p>Uninstall McAfee dan antivirus trial yang bikin berat.</p><button class="btn how" data-guide="setup" data-art="0" aria-label="Lihat caranya: Buang bawaan pabrik">Lihat caranya</button></div><button class="stomp" data-done="0" aria-pressed="false" aria-label="Tandai beres: Buang bawaan pabrik"><i></i><span>Injak kalau beres</span></button></li>
+      <li class="step" data-step-n="1"><i class="led" aria-hidden="true"></i><b class="num" aria-hidden="true">2</b><div class="s-txt"><h3>Debloat Windows</h3><p>Satu baris script, fitur nggak penting langsung mati.</p><button class="btn how" data-guide="setup" data-art="1" aria-label="Lihat caranya: Debloat Windows">Lihat caranya</button></div><button class="stomp" data-done="1" aria-pressed="false" aria-label="Tandai beres: Debloat Windows"><i></i><span>Injak kalau beres</span></button></li>
+      <li class="step" data-step-n="2"><i class="led" aria-hidden="true"></i><b class="num" aria-hidden="true">3</b><div class="s-txt"><h3>Install app dasar</h3><p>Sekali klik dapat semuanya lewat Ninite, plus runtime.</p><button class="btn how" data-guide="setup" data-art="2" aria-label="Lihat caranya: Install app dasar">Lihat caranya</button></div><button class="stomp" data-done="2" aria-pressed="false" aria-label="Tandai beres: Install app dasar"><i></i><span>Injak kalau beres</span></button></li>
+      <li class="step" data-step-n="3"><i class="led" aria-hidden="true"></i><b class="num" aria-hidden="true">4</b><div class="s-txt"><h3>Software wajib</h3><p>Browser, download manager, dan pembuka zip pilihan gw.</p><button class="btn how" data-guide="setup" data-art="3" aria-label="Lihat caranya: Software wajib">Lihat caranya</button></div><button class="stomp" data-done="3" aria-pressed="false" aria-label="Tandai beres: Software wajib"><i></i><span>Injak kalau beres</span></button></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec wrap buy">
+    <h2 class="sec-h">Sebelum checkout</h2>
+    <ul><li>Wajib asuransi dan packing kayu (±Rp80–100rb)</li><li>Rekam video unboxing dari paket tersegel</li><li>Hindari Axioo, Advan, Tecno, Infinix</li></ul>
+    <button class="btn btn-line" data-guide="tips">Baca tips lengkap</button>
   </section>
 </main>
 
@@ -195,7 +203,7 @@
 <div class="toast" id="toast" role="status" popover="manual"></div>
 
 <noscript><p class="wrap">Aktifkan JavaScript buat lihat daftar laptopnya.</p></noscript>
-<script src="data.js?v=20261224"></script>
-<script src="app.js?v=20261224"></script>
+<script src="data.js?v=20261224c"></script>
+<script src="app.js?v=20261224c"></script>
 </body>
 </html>

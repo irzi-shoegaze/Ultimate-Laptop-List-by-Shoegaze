@@ -230,17 +230,3 @@ const LAPTOPS = [
     shopee: ['1127429539/48812816602'], review: ['https://www.youtube.com/watch?v=opznxD0PoHY']
   }
 ];
-
-// Listing Shopee yang harga "termurah"-nya tidak bisa dipercaya mentah
-const TRAPS = [
-  {
-    name: 'HP 14 HC0191TU', cpu: 'Intel Core Ultra 5 225U', claim: 11998000, shopee: '253117043/54818920080',
-    issue: 'Judul mengaku 32GB, padahal variannya 8GB/16GB dan gambar spek bilang 8GB soldered. Anggap harga itu buat 8GB.',
-    alt: 'IdeaPad 5 2-in-1 225U 16GB/512GB Rp14.994.000 (Mall) atau HP OmniBook 5 Rp15.199.000 (Mall).'
-  },
-  {
-    name: 'Lenovo IdeaPad Slim 5 16', cpu: 'AMD Ryzen AI 7 350', claim: 12699000, shopee: '757795871/25611725703',
-    issue: 'Judul 32GB/2TB, variannya campur CPU lain, garansi distributor 12 bulan. Harga segitu hampir pasti bukan varian 32GB/2TB.',
-    alt: 'IdeaPad 5 2-in-1 Ryzen AI 7 350 16GB/512GB di kisaran Rp15,8–17 jt.', altId: 'a7'
-  }
-];

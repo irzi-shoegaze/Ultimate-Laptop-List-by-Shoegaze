@@ -327,6 +327,7 @@ function openDetail(id, from) {
       </div>
       <div class="pc"><h3>Kelebihan</h3><ul>${l.pros.map(p => `<li>${icon('check')}<span>${p}</span></li>`).join('')}</ul></div>
       <div class="pc con"><h3>Kekurangan</h3><ul>${l.cons.map(p => `<li>${icon('x')}<span>${p}</span></li>`).join('')}</ul></div>
+      <button class="d-setup"><span><b>Udah beli yang ini?</b> Ada 4 langkah setup biar langsung enteng dari hari pertama.</span>${icon('right')}</button>
     </div>
     <div class="d-links">
       ${l.shopee.map((s, i) => `<a class="btn btn-main" href="${shopUrl(s)}" target="_blank" rel="noopener">${icon('bag')}Shopee${many ? ' ' + (i + 1) : ''}</a>`).join('')}
@@ -370,7 +371,12 @@ function setTab(t) {
   }
   movePill($('g-tabs'));
 }
-function openGuide(t) { show($('guide')); setTab(t); }
+function openGuide(t, n) {
+  show($('guide'));
+  setTab(t);
+  const art = n && $('panel-' + t).querySelectorAll('article')[n];
+  if (art) $('guide').scrollTop = art.offsetTop - 76;
+}
 
 let toastT;
 function toast(msg) {
@@ -401,6 +407,7 @@ const say = v => v === 0 ? 'nggak penting' : v < 4 ? 'sedikit' : v < 8 ? 'pentin
 const dial = { ...PRESETS['Kuliah harian'] };
 const SWEEP = 270;
 const knobEls = {};
+let dragging = false;
 
 function makeKnob(key) {
   const k = KNOBS[key], n = k.max - k.min, big = key === 'budget';
@@ -413,13 +420,14 @@ function makeKnob(key) {
     marks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
     if (big && [0, 3, 6, 9, 11].includes(i)) { const [x, y] = at(i, 48.500); marks += `<text x="${x}" y="${y}" style="font-size:6.500px">${k.min + i}</text>`; }
   }
-  el.innerHTML = `<input type="range" min="${k.min}" max="${k.max}" step="1" aria-label="${k.label}"><svg viewBox="0 0 100 100" aria-hidden="true">${marks}</svg><div class="cap"><i></i></div>`;
+  el.innerHTML = `<input type="range" min="${k.min}" max="${k.max}" step="1" aria-label="${k.label}"><svg viewBox="0 0 100 100" aria-hidden="true">${marks}</svg><div class="cap"><i></i><b></b></div>`;
   const input = el.firstChild;
   input.addEventListener('input', () => turn(key, +input.value));
 
-  let last, raw, moved;
+  // Titik pusat dikunci saat mulai ditarik, jadi sudutnya tidak meloncat walau halaman bergeser
+  let last, raw, moved, cx, cy, dead;
   const polar = e => {
-    const r = el.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
+    const x = e.clientX - cx, y = e.clientY - cy;
     return [Math.atan2(y, x) * 180 / Math.PI + 90, Math.hypot(x, y)];
   };
   const wrap = a => ((a + 180) % 360 + 360) % 360 - 180;
@@ -428,13 +436,15 @@ function makeKnob(key) {
     e.preventDefault();
     el.setPointerCapture(e.pointerId);
     input.focus({ preventScroll: true, focusVisible: false });
-    last = polar(e)[0]; raw = dial[key]; moved = 0;
+    const r = el.getBoundingClientRect();
+    cx = r.left + r.width / 2; cy = r.top + r.height / 2; dead = r.width * .08;
+    last = polar(e)[0]; raw = dial[key]; moved = 0; dragging = true;
     el.classList.add('drag');
   });
   el.addEventListener('pointermove', e => {
     if (!el.classList.contains('drag')) return;
     const [a, r] = polar(e);
-    if (r < 8) { last = a; return; }
+    if (r < dead) { last = a; return; }
     const d = wrap(a - last);
     last = a; moved += Math.abs(d);
     raw = Math.min(k.max, Math.max(k.min, raw + d / SWEEP * n));
@@ -444,10 +454,12 @@ function makeKnob(key) {
   const end = e => {
     if (!el.classList.contains('drag')) return;
     el.classList.remove('drag');
+    dragging = false;
     // Ketuk tanpa memutar: knob lompat ke arah yang diketuk
     const a = wrap(polar(e)[0]);
     if (e.type === 'pointerup' && moved < 4 && Math.abs(a) <= 150) turn(key, Math.round(k.min + (Math.min(135, Math.max(-135, a)) + 135) / SWEEP * n));
     paintKnob(key);
+    flush();
   };
   el.addEventListener('pointerup', end);
   el.addEventListener('pointercancel', end);
@@ -463,11 +475,11 @@ function paintKnob(key, keepAngle) {
   if (key === 'budget') $('lcd').textContent = `Rp${v} jt`;
   else el.nextElementSibling.lastElementChild.textContent = say(v);
 }
-function turn(key, v, dragging) {
+function turn(key, v, keepAngle) {
   if (v === dial[key]) return;
   dial[key] = v;
   snd.tick((v - KNOBS[key].min) / (KNOBS[key].max - KNOBS[key].min));
-  paintKnob(key, dragging);
+  paintKnob(key, keepAngle);
   retune();
 }
 
@@ -478,7 +490,7 @@ const score = l => TIER_BASE[l.tier]
   + dial.bat * .4 * span(l.bat[1], 5, 18)
   + dial.light * .4 * span(-l.weight, -2.3, -1)
   + dial.game * .6 * span(l.gaming, 2, 5);
-let ranked = [], pos = 0, shown = null, shownPrice = 0, tween;
+let ranked = [], pos = 0, shown = null, shownPrice = 0, tween, wait = 0, lastOut = 0;
 
 function retune() {
   ranked = LAPTOPS.filter(l => l.price <= dial.budget * 1e6 && !l.verify).sort((a, b) => score(b) - score(a) || b.price - a.price);
@@ -486,9 +498,21 @@ function retune() {
   for (const b of $('presets').children) b.setAttribute('aria-pressed', Object.entries(PRESETS[b.textContent]).every(([k, v]) => dial[k] === v));
   const n = LAPTOPS.filter(l => l.price <= dial.budget * 1e6).length;
   $('budget-go').textContent = `Lihat ${n} laptop di budget ini`;
-  output();
+  // Selama knob ditarik, hasil berganti paling cepat tiap 180 ms supaya tidak berkedip
+  if (!dragging) return flush();
+  if (!wait) wait = setTimeout(flush, Math.max(0, 180 - (performance.now() - lastOut)));
+}
+function flush() { clearTimeout(wait); wait = 0; lastOut = performance.now(); output(); }
+function renderPicks() {
+  const top = ranked.slice(0, 5), box = $('picks'), key = top.map(l => l.id).join();
+  if (box.dataset.key !== key) {
+    box.dataset.key = key;
+    box.innerHTML = top.map((l, i) => `<button data-pick="${i}" aria-label="${l.name}, ${jt(l.price)}" title="${l.name}"><img src="${cutout(l)}" alt=""></button>`).join('');
+  }
+  [...box.children].forEach((b, i) => b.setAttribute('aria-pressed', i === pos));
 }
 function output() {
+  renderPicks();
   const l = ranked[pos];
   $('p-count').textContent = `Kandidat ${pos + 1} dari ${ranked.length}`;
   if (l === shown) return;
@@ -502,6 +526,15 @@ function output() {
   const img = Object.assign(new Image(), { src: cutout(l), alt: '' });
   cancelAnimationFrame(tween);
   if (first || calm()) { box.replaceChildren(img); shownPrice = l.price; $('amp-price').textContent = jt(l.price); return; }
+
+  // Saat ditarik cukup pudar cepat, efek gema disimpan untuk pergantian yang disengaja
+  if (dragging) {
+    box.replaceChildren(img);
+    img.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
+    shownPrice = l.price;
+    $('amp-price').textContent = jt(l.price);
+    return;
+  }
 
   // Efek delay: laptop lama meninggalkan gema yang makin pudar, yang baru masuk dari arah kabel
   box.replaceChildren(...[1, 2, 3].map(i => {
@@ -547,16 +580,17 @@ $('presets').addEventListener('click', e => {
   retune();
 });
 $('stomp').addEventListener('click', stomp);
+$('picks').addEventListener('click', e => {
+  const b = e.target.closest('[data-pick]');
+  if (!b) return;
+  pos = +b.dataset.pick;
+  snd.pop();
+  output();
+});
 
 /* Isi statis */
 $('f-range').innerHTML = Object.entries(RANGES).map(([k, [n, f]]) => `<option value="${k}">${n}${k === 'all' ? '' : ` (${LAPTOPS.filter(f).length})`}</option>`).join('');
 $('f-tier').innerHTML = '<option value="">Semua tier</option>' + Object.entries(TIERS).map(([k, n]) => `<option value="${k}">${n} (${LAPTOPS.filter(l => l.tier === +k).length})</option>`).join('');
-$('traps').innerHTML = TRAPS.map(t => `<article class="trap">
-  <div><h3>${t.name}</h3><p class="cpu">${t.cpu}</p><p class="claim" aria-label="Harga diklaim ${rp(t.claim)}">${rp(t.claim)}</p></div>
-  <div><h4>Masalahnya</h4><p>${t.issue}</p></div>
-  <div><h4>Lebih masuk akal</h4><p>${t.alt}</p>
-  <div class="row">${t.altId ? `<button class="btn btn-line" data-open="${t.altId}">Lihat alternatifnya</button>` : ''}<a class="btn btn-line" href="${shopUrl(t.shopee)}" target="_blank" rel="noopener">Lihat listingnya ${icon('out')}</a></div></div>
-</article>`).join('');
 for (const el of document.querySelectorAll('[data-updated]')) el.textContent = tgl(UPDATED);
 for (const el of document.querySelectorAll('[data-count]')) el.textContent = LAPTOPS.filter(l => matches(l, el.dataset.count)).length + ' laptop';
 $('n-new').textContent = LAPTOPS.filter(l => l.isNew).length;
@@ -576,7 +610,7 @@ $('f-tier').addEventListener('change', e => { state.tier = +e.target.value; rend
 $('f-brand').addEventListener('change', e => { state.brand = e.target.value; render(); });
 for (const id of ['reset', 'empty-reset']) $(id).addEventListener('click', () => { reset(); render(); });
 $('budget-go').addEventListener('click', () => { reset(); state.max = dial.budget * 1e6; render(); toList(); });
-$('amp').addEventListener('click', () => openDetail(shown.id, $('amp-img').lastElementChild));
+for (const id of ['amp', 'amp-more']) $(id).addEventListener('click', () => openDetail(shown.id, $('amp-img').lastElementChild));
 $('wish-btn').addEventListener('click', () => { state.onlyWish = !state.onlyWish; render(); });
 $('cmp-clear').addEventListener('click', () => { state.cmp = []; renderTray(); });
 $('cmp-go').addEventListener('click', openCompare);
@@ -586,6 +620,33 @@ $('sound').addEventListener('click', () => {
   $('sound').setAttribute('aria-pressed', snd.on);
   toast(snd.on ? 'Suara pedal nyala' : 'Suara pedal mati');
   snd.chord();
+});
+// Papan setup: tiap langkah satu pedal, lampunya nyala kalau sudah diinjak
+const doneSteps = new Set(store.get('setup', []));
+function paintSetup() {
+  for (const el of document.querySelectorAll('.step')) {
+    const on = doneSteps.has(+el.dataset.stepN), b = el.querySelector('[data-done]');
+    el.classList.toggle('done', on);
+    b.setAttribute('aria-pressed', on);
+    b.lastElementChild.textContent = on ? 'Beres' : 'Injak kalau beres';
+  }
+  const n = doneSteps.size;
+  $('prog').textContent = n === 4 ? 'Semua beres. Selamat, laptopnya siap dipakai.' : `${n} dari 4 beres`;
+}
+document.querySelector('.board').addEventListener('click', e => {
+  const b = e.target.closest('[data-done]');
+  if (!b) return;
+  const n = +b.dataset.done;
+  doneSteps.has(n) ? doneSteps.delete(n) : doneSteps.add(n);
+  store.set('setup', [...doneSteps]);
+  snd.chord();
+  paintSetup();
+});
+paintSetup();
+$('detail').addEventListener('click', e => {
+  if (!e.target.closest('.d-setup')) return;
+  hide($('detail'));
+  setTimeout(() => $('setup').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }), calm() ? 0 : 220);
 });
 // Checklist unboxing diingat di perangkat ini
 const checks = [...document.querySelectorAll('.check input')], ticked = store.get('unbox', []);
@@ -613,7 +674,7 @@ document.addEventListener('click', async e => {
     pic.classList.toggle('real', on);
     pic.firstElementChild.src = on ? `images/${current}.webp` : cutout(byId(current));
   }
-  if (d.guide) openGuide(d.guide);
+  if (d.guide) openGuide(d.guide, +d.art);
   if (d.tab) setTab(d.tab);
   if ('new' in d) { reset(); state.range = 'new'; render(); toList(); }
   if (d.find) { reset(); state.q = d.find; render(); toList(); }
@@ -651,15 +712,5 @@ render();
 renderTray();
 retune();
 checkHash();
-
-// Coretan harga jebakan digambar saat terlihat
-if (!calm() && 'IntersectionObserver' in window) {
-  const io = new IntersectionObserver(es => {
-    for (const { isIntersecting, target: el } of es) {
-      if (!isIntersecting) continue;
-      io.unobserve(el);
-      el.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 500, delay: 250, easing: EASE, fill: 'backwards', pseudoElement: '::after' });
-    }
-  });
-  document.querySelectorAll('.claim').forEach(el => io.observe(el));
-}
+// Foto disiapkan lebih dulu supaya tidak kosong sesaat waktu knob diputar
+addEventListener('load', () => { for (const l of LAPTOPS) new Image().src = cutout(l); });
