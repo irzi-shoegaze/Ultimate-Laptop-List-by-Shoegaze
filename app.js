@@ -10,7 +10,7 @@ const RANGES = {
   all: ['Semua harga', () => true],
   low: ['Di bawah 10 jt', l => l.price < 10e6],
   mid: ['10–14 jt', l => l.price >= 10e6 && l.price < 14e6],
-  high: ['14–20 jt', l => l.price >= 14e6]
+  high: ['14 jt ke atas', l => l.price >= 14e6]
 };
 const SORTS = {
   tier: (a, b) => a.tier - b.tier || a.price - b.price,
@@ -113,7 +113,7 @@ const cards = new Map(LAPTOPS.map(l => {
       <img src="${cutout(l)}" alt="" width="600" height="480" loading="lazy" decoding="async">
       <span class="peek"><span>Baterai<b>~${l.bat[1]} jam</b></span><span>Berat<b>${dec(l.weight)} kg</b></span><span>Gaming<b>${l.gaming}/5</b></span></span>
     </button>
-    ${l.verify ? '<span class="flag">Cek varian</span>' : ''}
+    ${l.habis ? '<span class="flag">Stok habis</span>' : l.verify ? '<span class="flag">Cek varian</span>' : ''}
     <div class="quick">
       <button class="icon-btn cmp" data-act="cmp" aria-pressed="false" aria-label="Bandingkan ${l.name}" title="Bandingkan">${icon('scale')}</button>
       <button class="icon-btn heart" data-act="wish" aria-pressed="false" aria-label="Simpan ${l.name} ke wishlist" title="Wishlist">${icon('heart')}</button>
@@ -151,7 +151,7 @@ function filtered() {
     && (!state.tier || l.tier === state.tier)
     && (!state.brand || brand(l) === state.brand)
     && (!state.max || l.price <= state.max)
-    && matches(l, state.q)).sort(SORTS[state.sort]);
+    && matches(l, state.q)).sort((a, b) => !!a.habis - !!b.habis || SORTS[state.sort](a, b));
 }
 
 const nearView = r => r.bottom > -300 && r.top < innerHeight + 300;
@@ -270,7 +270,7 @@ function openCompare() {
   const ul = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
   $('cmp-table').style.setProperty('--n', ls.length);
   $('cmp-table').innerHTML = `<thead><tr><th><span class="sr">Spesifikasi</span></th>${ls.map(l => `<th scope="col"><div><img src="${cutout(l)}" alt=""></div>${l.name}</th>`).join('')}</tr></thead><tbody>
-    ${row('Harga', l => rp(l.price), l => l.price, 'min')}
+    ${row('Harga', l => rp(l.price) + (l.habis ? '<br>stok habis' : ''), l => l.habis ? Infinity : l.price, 'min')}
     ${row('Tier', l => TIERS[l.tier])}
     ${row('CPU', l => l.cpu)}${row('GPU', l => l.gpu)}
     ${row('RAM', l => `${l.ram}<br>${upg(l.ramUp, 'soldered')}`)}
@@ -319,7 +319,7 @@ function openDetail(id, from) {
       <div>
         <p class="d-say"><b>${TIERS[l.tier]}.</b> ${TIER_SAY[l.tier]}</p>
         <p class="d-price">${rp(l.price)}</p>
-        <p class="d-meta">Harga dicek ${tgl(l.checked)}${l.store ? `, ${l.store}` : ''}. Bisa berubah sewaktu-waktu.</p>
+        <p class="d-meta">${l.habis ? 'Stok habis. Ini harga terakhir, dicek' : 'Harga dicek'} ${tgl(l.checked)}${l.store ? `, ${l.store}` : ''}.${l.habis ? '' : ' Bisa berubah sewaktu-waktu.'}</p>
         ${specs(l)}
         ${meters(l)}
         <p class="d-meta">Baterai beban berat ~${dec(heavy(l))} jam. Semua angka baterai perkiraan.</p>
@@ -329,7 +329,7 @@ function openDetail(id, from) {
       <button class="d-setup"><span><b>Udah beli yang ini?</b> Ada 4 langkah setup biar langsung enteng dari hari pertama.</span>${icon('right')}</button>
     </div>
     <div class="d-links">
-      ${l.shopee.map((s, i) => `<a class="btn btn-main" href="${shopUrl(s)}" target="_blank" rel="noopener">${icon('bag')}Shopee${many ? ' ' + (i + 1) : ''}</a>`).join('')}
+      ${l.habis ? `<a class="btn btn-main" href="https://shopee.co.id/search?keyword=${encodeURIComponent(l.name)}" target="_blank" rel="noopener">${icon('bag')}Cari di Shopee</a>` : ''}${l.shopee.map((s, i) => `<a class="btn btn-main" href="${shopUrl(s)}" target="_blank" rel="noopener">${icon('bag')}Shopee${many ? ' ' + (i + 1) : ''}</a>`).join('')}
       ${l.review.map((r, i) => `<a class="btn btn-line" href="${r}" target="_blank" rel="noopener">${icon('play')}Review${l.review.length > 1 ? ' ' + (i + 1) : ''}</a>`).join('')}
       <a class="btn btn-line" href="https://wa.me/?text=${wa}" target="_blank" rel="noopener">${icon('chat')}Share WA</a>
     </div>`;
@@ -390,8 +390,10 @@ function toast(msg) {
 }
 
 /* Pedal */
+// Batas knob budget ikut harga laptop yang masih ada, jadi pedal selalu punya kandidat
+const ready = LAPTOPS.filter(l => !l.verify && !l.habis), readyPrices = ready.map(l => l.price / 1e6);
 const KNOBS = {
-  budget: { min: 9, max: 20, label: 'Budget maksimal', text: v => `${v} juta rupiah` },
+  budget: { min: Math.ceil(Math.min(...readyPrices)), max: Math.ceil(Math.max(...readyPrices)), label: 'Budget maksimal', text: v => `${v} juta rupiah` },
   bat: { min: 0, max: 10, label: 'Baterai' },
   light: { min: 0, max: 10, label: 'Ringan' },
   game: { min: 0, max: 10, label: 'Gaming' }
@@ -399,8 +401,8 @@ const KNOBS = {
 const PRESETS = {
   'Kuliah harian': { budget: 13, bat: 4, light: 3, game: 0 },
   'Sering mobile': { budget: 15, bat: 8, light: 9, game: 0 },
-  'Sambil gaming': { budget: 18, bat: 0, light: 0, game: 10 },
-  'Semurah mungkin': { budget: 9, bat: 0, light: 0, game: 0 }
+  'Sambil gaming': { budget: 19, bat: 0, light: 0, game: 10 },
+  'Semurah mungkin': { budget: KNOBS.budget.min, bat: 0, light: 0, game: 0 }
 };
 const say = v => v === 0 ? 'nggak penting' : v < 4 ? 'sedikit' : v < 8 ? 'penting' : 'wajib';
 const dial = { ...PRESETS['Kuliah harian'] };
@@ -482,7 +484,7 @@ function turn(key, v, keepAngle) {
   retune();
 }
 
-/* Skor: tier jadi dasar, knob menambah bobot. Laptop yang variannya belum jelas tidak ikut. */
+/* Skor: tier jadi dasar, knob menambah bobot. Laptop yang habis atau variannya belum jelas tidak ikut. */
 const TIER_BASE = { 1: 3, 2: 2.4, 3: 2, 4: 1.2, 5: 0 };
 const span = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
 const score = l => TIER_BASE[l.tier]
@@ -492,7 +494,7 @@ const score = l => TIER_BASE[l.tier]
 let ranked = [], pos = 0, shown = null, shownPrice = 0, tween, wait = 0, lastOut = 0;
 
 function retune() {
-  ranked = LAPTOPS.filter(l => l.price <= dial.budget * 1e6 && !l.verify).sort((a, b) => score(b) - score(a) || b.price - a.price);
+  ranked = ready.filter(l => l.price <= dial.budget * 1e6).sort((a, b) => score(b) - score(a) || b.price - a.price);
   pos = 0;
   for (const b of $('presets').children) b.setAttribute('aria-pressed', Object.entries(PRESETS[b.textContent]).every(([k, v]) => dial[k] === v));
   const n = LAPTOPS.filter(l => l.price <= dial.budget * 1e6).length;
