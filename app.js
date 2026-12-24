@@ -10,8 +10,7 @@ const RANGES = {
   all: ['Semua harga', () => true],
   low: ['Di bawah 10 jt', l => l.price < 10e6],
   mid: ['10–14 jt', l => l.price >= 10e6 && l.price < 14e6],
-  high: ['14–20 jt', l => l.price >= 14e6],
-  new: ['Baru masuk', l => l.isNew]
+  high: ['14–20 jt', l => l.price >= 14e6]
 };
 const SORTS = {
   tier: (a, b) => a.tier - b.tier || a.price - b.price,
@@ -114,7 +113,7 @@ const cards = new Map(LAPTOPS.map(l => {
       <img src="${cutout(l)}" alt="" width="600" height="480" loading="lazy" decoding="async">
       <span class="peek"><span>Baterai<b>~${l.bat[1]} jam</b></span><span>Berat<b>${dec(l.weight)} kg</b></span><span>Gaming<b>${l.gaming}/5</b></span></span>
     </button>
-    ${l.verify ? '<span class="flag">Cek varian</span>' : l.isNew ? '<span class="flag">Baru</span>' : ''}
+    ${l.verify ? '<span class="flag">Cek varian</span>' : ''}
     <div class="quick">
       <button class="icon-btn cmp" data-act="cmp" aria-pressed="false" aria-label="Bandingkan ${l.name}" title="Bandingkan">${icon('scale')}</button>
       <button class="icon-btn heart" data-act="wish" aria-pressed="false" aria-label="Simpan ${l.name} ke wishlist" title="Wishlist">${icon('heart')}</button>
@@ -511,6 +510,17 @@ function renderPicks() {
   }
   [...box.children].forEach((b, i) => b.setAttribute('aria-pressed', i === pos));
 }
+// Struk perkiraan, isinya ikut laptop yang sedang keluar dari pedal
+function renderSlip(l) {
+  const num = n => n.toLocaleString('id-ID');
+  $('slip').innerHTML = `<h3>Struk kira-kira</h3>
+    <dl><dt>${l.name}</dt><dd>${num(l.price)}</dd>
+    <dt>Packing kayu</dt><dd>80–100rb</dd>
+    <dt>Asuransi</dt><dd>cek di Shopee</dd></dl>
+    <dl class="total"><dt>Siapin sekitar</dt><dd>${rp(Math.ceil((l.price + 1e5) / 1e5) * 1e5)}</dd></dl>
+    <p>Belum termasuk ongkir dan voucher. Harga dicek ${tgl(l.checked)}.</p>
+    <button class="btn" data-open="${l.id}">Lihat link Shopee</button>`;
+}
 function output() {
   renderPicks();
   const l = ranked[pos];
@@ -519,9 +529,10 @@ function output() {
   const first = !shown, box = $('amp-img'), old = box.lastElementChild;
   shown = l;
   $('amp').setAttribute('aria-label', `Lihat detail ${l.name}`);
-  $('amp-tier').textContent = TIERS[l.tier];
+  $('amp-tier').innerHTML = `<b>${TIERS[l.tier]}</b><span class="xl">. ${TIER_SAY[l.tier]}</span>`;
   $('amp-name').textContent = l.name;
-  $('amp-cpu').textContent = `${l.cpu}, ${l.ram}, ${l.ssd}`;
+  $('amp-cpu').innerHTML = `${l.cpu}, ${l.ram.split(' ')[0]}<span class="xl"> ${l.ram.split(' ')[1]}, ${l.ssd}</span>`;
+  renderSlip(l);
   $('amp-facts').innerHTML = `<li>Baterai <b>~${l.bat[1]} jam</b></li><li>Berat <b>${dec(l.weight)} kg</b></li><li>Gaming <b>${l.gaming}/5</b></li>`;
   const img = Object.assign(new Image(), { src: cutout(l), alt: '' });
   cancelAnimationFrame(tween);
@@ -592,8 +603,6 @@ $('picks').addEventListener('click', e => {
 $('f-range').innerHTML = Object.entries(RANGES).map(([k, [n, f]]) => `<option value="${k}">${n}${k === 'all' ? '' : ` (${LAPTOPS.filter(f).length})`}</option>`).join('');
 $('f-tier').innerHTML = '<option value="">Semua tier</option>' + Object.entries(TIERS).map(([k, n]) => `<option value="${k}">${n} (${LAPTOPS.filter(l => l.tier === +k).length})</option>`).join('');
 for (const el of document.querySelectorAll('[data-updated]')) el.textContent = tgl(UPDATED);
-for (const el of document.querySelectorAll('[data-count]')) el.textContent = LAPTOPS.filter(l => matches(l, el.dataset.count)).length + ' laptop';
-$('n-new').textContent = LAPTOPS.filter(l => l.isNew).length;
 
 /* Events */
 $('grid').addEventListener('click', e => {
@@ -621,6 +630,23 @@ $('sound').addEventListener('click', () => {
   toast(snd.on ? 'Suara pedal nyala' : 'Suara pedal mati');
   snd.chord();
 });
+// Tanggal kembar berikutnya (1.1, 2.2, dst.)
+{
+  const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let d = new Date(today.getFullYear(), today.getMonth(), today.getMonth() + 1);
+  if (d < today) d = new Date(today.getFullYear(), today.getMonth() + 1, (today.getMonth() + 1) % 12 + 1);
+  const left = Math.round((d - today) / 864e5), m = d.getMonth() + 1;
+  $('twin').textContent = left ? `Yang terdekat ${m}.${m}, ${left} hari lagi. Siapin vouchernya.` : `Hari ini ${m}.${m}. Cek voucher Shopee sekarang.`;
+}
+if (!calm() && 'IntersectionObserver' in window) {
+  // Struk tercetak dari atas saat pertama terlihat
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    $('slip').animate([{ clipPath: 'inset(0 0 100% 0)', translate: '0 -18px' }, { clipPath: 'inset(0 0 0 0)', translate: '0 0' }], { duration: 1100, easing: 'steps(14)' });
+  }, { threshold: .25 });
+  io.observe($('slip'));
+}
 // Papan setup: tiap langkah satu pedal, lampunya nyala kalau sudah diinjak
 const doneSteps = new Set(store.get('setup', []));
 function paintSetup() {
@@ -661,7 +687,7 @@ $('g-tabs').addEventListener('keydown', e => {
   $('tab-' + t).focus();
 });
 document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-rm], [data-open], [data-guide], [data-tab], [data-find], [data-new], [data-copy], [data-step], [data-real]');
+  const b = e.target.closest('[data-rm], [data-open], [data-guide], [data-tab], [data-copy], [data-step], [data-real]');
   if (!b) return;
   const d = b.dataset;
   if (d.rm) toggleCmp(d.rm);
@@ -676,8 +702,6 @@ document.addEventListener('click', async e => {
   }
   if (d.guide) openGuide(d.guide, +d.art);
   if (d.tab) setTab(d.tab);
-  if ('new' in d) { reset(); state.range = 'new'; render(); toList(); }
-  if (d.find) { reset(); state.q = d.find; render(); toList(); }
   if (d.copy) {
     try { await navigator.clipboard.writeText(d.copy); toast('Script disalin'); }
     catch { toast('Gagal menyalin, salin manual ya'); }

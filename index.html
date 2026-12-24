@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500..800&family=Onest:wght@400..700&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261224c">
+  <link rel="stylesheet" href="style.css?v=20261224d">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -47,7 +47,6 @@
 
 <header class="top wrap" id="top">
   <a class="brand" href="./"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#d3216a"/><circle cx="17" cy="17" r="10" fill="#1b161d"/><path d="M17 17 22.500 10.500" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg><span>Ultimate Laptop List <small>by Shoegaze</small></span></a>
-  <nav aria-label="Bagian halaman"><a href="#list">Daftar</a><a href="#chip">Pilih chip</a></nav>
   <a class="btn setup-btn" href="#setup"><span class="lg">Panduan setup</span><span class="sm">Setup</span></a>
   <button class="icon-btn" id="sound" aria-pressed="false" aria-label="Suara pedal"><svg class="i off" aria-hidden="true"><use href="#i-mute"/></svg><svg class="i on" aria-hidden="true"><use href="#i-sound"/></svg></button>
   <button class="icon-btn" id="theme" aria-label="Ganti tema terang atau gelap"><svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
@@ -85,7 +84,7 @@
   </section>
 
   <section class="sec wrap" id="list">
-    <div class="sec-top"><h2 class="sec-h">Daftar laptop</h2><p>Update <span data-updated></span>. <button class="link" data-new><span id="n-new"></span> laptop baru masuk</button></p></div>
+    <div class="sec-top"><h2 class="sec-h">Daftar laptop</h2><p>Update <span data-updated></span>.</p></div>
     <div class="bar">
       <div class="field"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="search" type="search" autocomplete="off" placeholder="Cari nama, CPU, GPU" aria-label="Cari nama, CPU, GPU"></div>
       <div class="sels">
@@ -104,14 +103,21 @@
     <div class="empty" id="empty" hidden><strong id="empty-t"></strong><p id="empty-p"></p><button class="btn btn-line" id="empty-reset">Reset filter</button></div>
   </section>
 
-  <section class="sec wrap" id="chip">
-    <div class="sec-top"><h2 class="sec-h">Kalau bingung pilih chip</h2></div>
-    <ul class="chips">
-      <li><button data-find="225H"><span class="big">225H</span><span class="say"><strong>Core Ultra 5 225H</strong>Paling sesuai selera gw: Intel, kencang, murah. Cek varian 16GB-nya.</span><span class="go"><span data-count="225H"></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></span></button></li>
-      <li><button data-find="AI 7 350"><span class="big">AI 7 350</span><span class="say"><strong>Ryzen AI 7 350</strong>Kandidat terkuat kedua, value bagus dan iGPU kencang. Listing Shopee-nya paling kotor, jadi teliti variannya.</span><span class="go"><span data-count="AI 7 350"></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></span></button></li>
-      <li><button data-find="Lunar Lake"><span class="big">226V / 256V</span><span class="say"><strong>Core Ultra 226V dan 256V</strong>Paling irit di kubu Intel, tapi chip 2024 dan laptopnya kelas premium.</span><span class="go"><span data-count="Lunar Lake"></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></span></button></li>
-      <li><button data-find="255H"><span class="big">255H</span><span class="say"><strong>Core Ultra 7 255H</strong>Stretch pick di atas Rp15 jt untuk varian 8GB. Seri H kelas performa 28W, baterai bukan keunggulannya.</span><span class="go"><span data-count="255H"></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></span></button></li>
-    </ul>
+  <section class="sec wrap buy" id="checkout">
+    <div>
+      <h2 class="sec-h">Sebelum checkout</h2>
+      <ul>
+        <li><b>Asuransi dan packing kayu</b>Wajib. Packing kayu nambah sekitar Rp80–100rb.</li>
+        <li><b>Tunggu tanggal kembar kalau nggak buru-buru</b><span id="twin"></span></li>
+        <li><b>Rekam video unboxing</b>Mulai dari paket masih tersegel, resi kelihatan.</li>
+        <li><b>Hindari Axioo, Advan, Tecno, Infinix</b>Urusan garansinya belum terjamin.</li>
+      </ul>
+      <button class="btn btn-line" data-guide="tips">Baca tips lengkap</button>
+    </div>
+    <div class="slip-box">
+      <div class="slip" id="slip"></div>
+      <a class="link" href="#hero">Ganti laptop di pedal</a>
+    </div>
   </section>
 
   <section class="setup" id="setup">
@@ -128,11 +134,6 @@
     </div>
   </section>
 
-  <section class="sec wrap buy">
-    <h2 class="sec-h">Sebelum checkout</h2>
-    <ul><li>Wajib asuransi dan packing kayu (±Rp80–100rb)</li><li>Rekam video unboxing dari paket tersegel</li><li>Hindari Axioo, Advan, Tecno, Infinix</li></ul>
-    <button class="btn btn-line" data-guide="tips">Baca tips lengkap</button>
-  </section>
 </main>
 
 <footer>
@@ -203,7 +204,7 @@
 <div class="toast" id="toast" role="status" popover="manual"></div>
 
 <noscript><p class="wrap">Aktifkan JavaScript buat lihat daftar laptopnya.</p></noscript>
-<script src="data.js?v=20261224c"></script>
-<script src="app.js?v=20261224c"></script>
+<script src="data.js?v=20261224d"></script>
+<script src="app.js?v=20261224d"></script>
 </body>
 </html>

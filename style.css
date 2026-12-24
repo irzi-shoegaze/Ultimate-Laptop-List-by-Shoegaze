@@ -45,9 +45,6 @@ h1, h2, h3 { font-family: var(--disp); line-height: 1.1; text-wrap: balance; }
 .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; font: 700 18px/1.15 var(--disp); margin-right: auto; }
 .brand svg { width: 36px; }
 .brand small { font: 400 14px Onest, sans-serif; color: var(--mut); }
-.top nav { display: flex; margin-right: 12px; }
-.top nav > * { padding: 10px 14px; font-size: 15px; text-decoration: none; border-radius: 10px; }
-.top nav > :hover { background: var(--tile); }
 [data-theme=light] .moon, [data-theme=dark] .sun, [aria-pressed=false] > .on, [aria-pressed=true] > .off { display: none; }
 #sound[aria-pressed=true] { color: var(--hot); }
 
@@ -68,7 +65,8 @@ h1 { font-size: clamp(34px, 4.3vw, 60px); font-weight: 700; letter-spacing: -.02
 .amp-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: transform .5s var(--ease); }
 .amp:hover img:last-child { transform: scale(1.03); }
 .amp-txt { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-top: 16px; }
-.amp-tier { font-size: 15px; color: var(--mut); }
+.amp-tier { font-size: 15px; color: var(--mut); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.amp-tier b { color: var(--hot); font-weight: 600; }
 .amp-txt h2 { font-size: clamp(22px, 2.3vw, 31px); font-weight: 700; margin: 2px 0 4px; }
 .amp-cpu { font-size: 15px; color: var(--mut); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Tinggi teks dikunci supaya pedal tidak bergeser saat laptopnya berganti */
@@ -182,15 +180,6 @@ h1 { font-size: clamp(34px, 4.3vw, 60px); font-weight: 700; letter-spacing: -.02
 .empty strong { font: 700 26px var(--disp); }
 .empty p { color: var(--mut); margin: 6px 0 20px; }
 
-/* Chip */
-.chips li { border-top: 1px solid var(--line); }
-.chips button { display: grid; grid-template-columns: 300px 1fr auto; gap: 8px 40px; align-items: center; width: 100%; padding: 22px 0; transition: padding .35s var(--ease), background .2s; border-radius: 4px; }
-.chips button:hover { background: var(--tile); padding-inline: 22px; }
-.chips .big { font: 700 clamp(27px, 3.2vw, 42px)/1 var(--disp); letter-spacing: -.01em; }
-.chips .say { color: var(--mut); max-width: 60ch; }
-.chips strong { display: block; color: var(--ink); font-weight: 600; }
-.chips .go { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; white-space: nowrap; }
-
 /* Papan setup */
 .setup { margin-top: clamp(64px, 8vw, 112px); padding-block: clamp(48px, 6vw, 84px); background: #1b161d; color: #f3eff4; scroll-margin-top: 0; }
 [data-theme=dark] .setup { background: #0c090d; }
@@ -217,8 +206,24 @@ h1 { font-size: clamp(34px, 4.3vw, 60px); font-weight: 700; letter-spacing: -.02
 .d-setup { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border-radius: 14px; background: var(--pink); color: #fff; font-size: 15px; transition: background .2s; }
 .d-setup:hover { background: #b51558; }
 
-.buy ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 32px; margin: 22px 0 24px; }
-.buy li { padding: 16px 0; border-top: 1px solid var(--line); }
+/* Sebelum checkout */
+.buy { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 48px clamp(40px, 8vw, 130px); align-items: center; }
+.buy ul { margin: 26px 0 28px; }
+.buy li { padding: 17px 0; border-top: 1px solid var(--line); color: var(--mut); }
+.buy li b { display: block; color: var(--ink); font: 600 21px/1.3 var(--disp); }
+.slip-box { display: grid; justify-items: center; gap: 18px; padding-block: 12px; }
+.slip { --z: 9px; width: 100%; rotate: 1.5deg; padding: 30px 28px 38px; background: #fff; color: #1b161d; font: 15px/1.45 ui-monospace, Consolas, monospace;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(2 * var(--z)) 51% repeat-x, conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / calc(2 * var(--z)) 51% repeat-x; }
+[data-theme=light] .slip-box { background: var(--tile); border-radius: 24px; padding: 40px 34px 26px; }
+.slip h3 { font-size: 25px; text-align: center; margin-bottom: 18px; }
+.slip dl { display: grid; grid-template-columns: 1fr auto; gap: 9px 18px; padding-block: 14px; border-top: 2px dashed #b9b0bd; }
+.slip dd { margin: 0; text-align: right; }
+.slip dl:first-of-type dt:first-child { min-height: 2.9em; }
+.slip .total { border-bottom: 2px dashed #b9b0bd; font-weight: 700; align-items: baseline; }
+.slip .total dd { font: 700 25px/1.1 var(--disp); }
+.slip p { font-size: 13px; color: #5d5660; margin: 14px 0 18px; min-height: 3.6em; }
+.slip .btn { width: 100%; background: #1b161d; color: #fff; font-family: Onest, sans-serif; }
+
 .code { display: flex; align-items: center; background: #1b161d; color: #f3eff4; border-radius: 14px; margin-top: 14px; overflow: hidden; }
 .code pre { flex: 1; min-width: 0; overflow-x: auto; padding: 17px 18px; font: 14px/1.5 ui-monospace, Consolas, monospace; }
 .code button { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px; margin-right: 5px; font-size: 14px; font-weight: 600; border-radius: 10px; }
@@ -321,7 +326,6 @@ html:has(dialog[open]) { overflow: hidden; padding-right: var(--sbw, 0); }
 .theming::view-transition-old(root), .theming::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 @media (max-width: 1180px) {
-  .top nav { display: none; }
   .board { grid-template-columns: 1fr 1fr; gap: 30px 22px; }
   .hero { grid-template-columns: minmax(0, 1fr) 360px; column-gap: 56px; }
   .cable { width: 56px; }
@@ -336,7 +340,6 @@ html:has(dialog[open]) { overflow: hidden; padding-right: var(--sbw, 0); }
   .bar { flex-wrap: wrap; position: static; }
   .field { flex-basis: 100%; }
   .sels { overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * clamp(16px, 4vw, 48px)); padding-inline: clamp(16px, 4vw, 48px); }
-  .chips button { grid-template-columns: 200px 1fr auto; gap: 8px 24px; }
 }
 @media (max-width: 860px) {
   /* Di HP hasilnya menempel di atas selama knob diputar */
@@ -361,7 +364,10 @@ html:has(dialog[open]) { overflow: hidden; padding-right: var(--sbw, 0); }
   .cards, .flat .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 12px; }
   .d-body { grid-template-columns: minmax(0, 1fr); padding-inline: 20px; }
   .d-head { padding-left: 20px; } .d-links { padding-inline: 20px; }
-  .buy ul { grid-template-columns: 1fr; }
+  .buy { grid-template-columns: minmax(0, 1fr); }
+  [data-theme=light] .slip-box { padding-inline: 20px; }
+  .slip-box { width: 100%; max-width: 440px; margin-inline: auto; }
+  .xl { display: none; }
   .setup-top { grid-template-columns: 1fr; }
   .board { grid-template-columns: 1fr; gap: 24px; }
   .step { min-height: 0; flex-direction: row; align-items: center; gap: 14px; padding: 20px 14px 20px 18px; }
@@ -369,7 +375,6 @@ html:has(dialog[open]) { overflow: hidden; padding-right: var(--sbw, 0); }
   .step h3 { font-size: 20px; padding-right: 0; margin-bottom: 4px; }
   .step .stomp { width: 84px; font-size: 13px; text-align: center; line-height: 1.25; padding: 0; margin-top: 26px; }
   .led { right: 47px; top: 16px; }
-  .chips button { grid-template-columns: 1fr auto; } .chips .say { grid-column: 1 / -1; order: 3; }
 }
 @media (max-width: 560px) {
   .brand small { display: block; }

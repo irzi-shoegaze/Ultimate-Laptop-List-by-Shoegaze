@@ -8,7 +8,6 @@
   bat      [jam minimum, jam maksimum] pemakaian ringan
   ramUp    true kalau RAM bisa di-upgrade, ssdUp sama untuk SSD
   shopee   daftar "shopid/itemid" dari link Shopee
-  isNew    true kalau baru masuk di update terakhir
   verify   true kalau varian/harga wajib dikonfirmasi ke seller
   shot     "photo" foto penuh, "white" produk di latar putih, "black" produk di latar hitam
 */
@@ -18,7 +17,7 @@ const LAPTOPS = [
   {
     id: 'b12', name: 'ASUS ExpertBook P3 G1 P3406CCAP (225H)', cpu: 'Intel Core Ultra 5 225H', gpu: 'Intel Arc 130T',
     ram: '8GB DDR5', ssd: '512GB SSD', ramUp: true, ssdUp: true, bat: [7, 9], price: 10944000, checked: '2026-12-23',
-    kuliah: 5, gaming: 3, tier: 2, weight: 1.43, shot: 'white', isNew: true, store: 'ROG Official Store (Mall)',
+    kuliah: 5, gaming: 3, tier: 2, weight: 1.43, shot: 'white', store: 'ROG Official Store (Mall)',
     note: 'Halaman produk menampilkan harga yang sama walau varian 16GB dipilih. Kalau benar, varian 16GB-nya paling worth it di daftar ini. Konfirmasi dulu ke seller.',
     pros: ['Core Ultra 5 225H 14 core (Arrow Lake-H 2025), kencang di harga Rp10 jutaan', 'Bisa upgrade: 2 slot RAM & 2 slot SSD', 'Ada varian 16GB, listing dari toko Mall', 'Sudah termasuk Windows 11 Home + Office'],
     cons: ['Varian dasar RAM cuma 8GB', 'Baterai 50Wh, seri H bukan yang paling irit', 'Layar WUXGA IPS standar bisnis, desain kaku'],
@@ -27,7 +26,7 @@ const LAPTOPS = [
   {
     id: 'a13', name: 'Dell 14 Plus AI 2-in-1 (16GB)', cpu: 'AMD Ryzen AI 5 340', gpu: 'AMD Radeon 840M',
     ram: '16GB DDR5', ssd: '512GB SSD', ramUp: false, ssdUp: true, bat: [7, 10], price: 14199000, checked: '2026-12-23',
-    kuliah: 4, gaming: 3, tier: 4, weight: 1.59, shot: 'white', isNew: true, verify: true, store: 'Garansi toko 1 tahun',
+    kuliah: 4, gaming: 3, tier: 4, weight: 1.59, shot: 'white', verify: true, store: 'Garansi toko 1 tahun',
     note: 'Halaman menampilkan harga ini dengan SSD 1TB terpilih, jadi pastikan kapasitasnya ke seller. Listing Rp12,3 jt ternyata gambarnya Ryzen AI 5 330 ex-display.',
     pros: ['2-in-1 layar sentuh 14″ WUXGA IPS', 'Ryzen AI 5 340 (6 core Zen 5, 2025), NPU 50 TOPS', 'RAM 16GB, langsung siap pakai dibanding versi 8GB'],
     cons: ['RAM soldered', 'Garansi toko, bukan garansi resmi', 'Harga varian SSD belum jelas di listing'],
@@ -36,7 +35,7 @@ const LAPTOPS = [
   {
     id: 'a12', name: 'ASUS Vivobook S14 OLED S5406SAL', cpu: 'Intel Core Ultra 5 226V', gpu: 'Intel Arc 130V',
     ram: '16GB LPDDR5X', ssd: '512GB SSD', ramUp: false, ssdUp: true, bat: [14, 18], price: 17494000, checked: '2026-12-23',
-    kuliah: 5, gaming: 3, tier: 3, weight: 1.3, shot: 'white', isNew: true, store: 'ROG Official Store (Mall)',
+    kuliah: 5, gaming: 3, tier: 3, weight: 1.3, shot: 'white', store: 'ROG Official Store (Mall)',
     note: 'Listing 226V Rp10–12 jutaan dari toko non-Mall adalah jebakan varian, abaikan.',
     pros: ['Layar OLED 14″ WUXGA', 'Lunar Lake, paling irit di kubu Intel', 'Baterai 75Wh, bodi cuma ~1,3 kg', 'RAM 16GB, speknya sudah pas dari sananya'],
     cons: ['RAM soldered', 'Chip keluaran 2024', 'OLED 60Hz dan reflektif'],
@@ -45,7 +44,7 @@ const LAPTOPS = [
   {
     id: 'a11', name: 'Acer Swift Go 14 AI Touch SFG14-75-71NP', cpu: 'Intel Core Ultra 7 256V', gpu: 'Intel Arc 140V',
     ram: '16GB LPDDR5X', ssd: '1TB SSD', ramUp: false, ssdUp: false, bat: [14, 18], price: 19614000, checked: '2026-12-23',
-    kuliah: 5, gaming: 3, tier: 4, weight: 1.24, shot: 'white', isNew: true, store: 'Predator Official Store (Mall)',
+    kuliah: 5, gaming: 3, tier: 4, weight: 1.24, shot: 'white', store: 'Predator Official Store (Mall)',
     note: 'Listing 256V paling bersih yang ketemu. Listing lebih murah (Rp16,4 jt) ternyata variannya bukan 256V.',
     pros: ['Core Ultra 7 256V 17W, NPU 47 TOPS, paling irit di kubu Intel', 'Layar sentuh 14″ WUXGA 100% sRGB', 'SSD 1TB, bodi ~1,24 kg', 'Garansi resmi Acer 3 tahun'],
     cons: ['RAM soldered', 'Chip keluaran 2024', 'Paling mahal di daftar ini'],
