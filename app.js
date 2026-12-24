@@ -342,7 +342,6 @@ function openDetail(id, from) {
     <div class="d-body">
       <div>
         <div class="d-pic"><img src="${cutout(l)}" alt="${l.name}"></div>
-        ${l.shot === 'photo' ? '<button class="link d-real" data-real aria-pressed="false">Lihat foto aslinya</button>' : ''}
         ${l.note ? `<p class="d-note${l.verify ? ' warn' : ''}">${l.verify ? '<b>Konfirmasi dulu.</b> ' : ''}${l.note}</p>` : ''}
       </div>
       <div>
@@ -351,13 +350,13 @@ function openDetail(id, from) {
         ${moved(l) ? `<p class="d-was"><b class="${dropped(l) ? 'down' : ''}">${moved(l)}</b> dari ${rp(l.was[0])} (${tgl(l.was[1])})</p>` : ''}
         <p class="d-meta">${l.habis ? 'Stok habis. Ini harga terakhir, dicek' : 'Harga dicek'} ${tgl(l.checked)}${l.store ? `, ${l.store}` : ''}.${l.habis ? '' : ' Bisa berubah sewaktu-waktu.'} <a class="link" href="${waMe(l.habis ? `Halo, gw nemu ${l.name} yang masih ada stoknya. Link: ` : `Halo, link atau harga ${l.name} udah beda. ${url}`)}" target="_blank" rel="noopener">${l.habis ? 'Nemu yang masih jual? Kabarin' : 'Harga beda atau link mati? Kabarin'}</a></p>
         ${specs(l)}
-        ${meters(l)}
-        <p class="d-meta">Baterai beban berat ~${dec(heavy(l))} jam. Semua angka baterai perkiraan.</p>
       </div>
+      <div class="d-met">${meters(l)}
+        <p class="d-meta">Baterai beban berat ~${dec(heavy(l))} jam. Semua angka baterai perkiraan.</p></div>
       <div class="pc"><h3>Kelebihan</h3><ul>${l.pros.map(p => `<li>${icon('check')}<span>${p}</span></li>`).join('')}</ul></div>
       <div class="pc con"><h3>Kekurangan</h3><ul>${l.cons.map(p => `<li>${icon('x')}<span>${p}</span></li>`).join('')}</ul></div>
       <section class="near"><h3>${l.habis ? 'Gantinya yang masih ada' : 'Yang mirip'}</h3><div>${near(l).map(x => `<button data-open="${x.id}"><img src="${cutout(x)}" alt="" loading="lazy"><span><b>${x.name}</b>${jt(x.price)}, ${TIERS[x.tier]}</span></button>`).join('')}</div></section>
-      <button class="d-setup"><span><b>Udah beli yang ini?</b> Ada 4 langkah setup biar langsung enteng dari hari pertama.</span>${icon('right')}</button>
+      <button class="d-setup"><span><b>Udah beli yang ini?</b> Tes dulu unitnya di sini, baru lanjut 4 langkah setup.</span>${icon('right')}</button>
     </div>
     <div class="d-links">
       ${l.habis ? `<a class="btn btn-main" href="https://shopee.co.id/search?keyword=${encodeURIComponent(l.name)}" target="_blank" rel="noopener">${icon('bag')}Cari di Shopee</a>` : ''}${l.shopee.map((s, i) => `<a class="btn btn-main" href="${shopUrl(s)}" target="_blank" rel="noopener">${icon('bag')}Shopee${many ? ' ' + (i + 1) : ''}</a>`).join('')}
@@ -549,17 +548,6 @@ function renderPicks() {
   }
   [...box.children].forEach((b, i) => b.setAttribute('aria-pressed', i === pos));
 }
-// Struk perkiraan, isinya ikut laptop yang sedang keluar dari pedal
-function renderSlip(l) {
-  const num = n => n.toLocaleString('id-ID');
-  $('slip').innerHTML = `<h3>Struk kira-kira</h3>
-    <dl><dt>${l.name}</dt><dd>${num(l.price)}</dd>
-    <dt>Packing kayu</dt><dd>80–100rb</dd>
-    <dt>Asuransi</dt><dd>cek di Shopee</dd></dl>
-    <dl class="total"><dt>Siapin sekitar</dt><dd>${rp(Math.ceil((l.price + 1e5) / 1e5) * 1e5)}</dd></dl>
-    <p>Belum termasuk ongkir dan voucher. Harga dicek ${tgl(l.checked)}.</p>
-    <button class="btn" data-open="${l.id}">Lihat link Shopee</button>`;
-}
 function output() {
   renderPicks();
   const l = ranked[pos];
@@ -571,7 +559,6 @@ function output() {
   $('amp-tier').innerHTML = `<b>${TIERS[l.tier]}</b><span class="xl">. ${TIER_SAY[l.tier]}</span>`;
   $('amp-name').textContent = l.name;
   $('amp-cpu').innerHTML = `${l.cpu}, ${l.ram.split(' ')[0]}<span class="xl"> ${l.ram.split(' ')[1]}, ${l.ssd}</span>`;
-  renderSlip(l);
   $('amp-facts').innerHTML = `<li>Baterai <b>~${l.bat[1]} jam</b></li><li>Berat <b>${dec(l.weight)} kg</b></li><li>Gaming <b>${l.gaming}/5</b></li>`;
   const img = Object.assign(new Image(), { src: cutout(l), alt: '' });
   cancelAnimationFrame(tween);
@@ -677,16 +664,8 @@ $('sound').addEventListener('click', () => {
   let d = new Date(today.getFullYear(), today.getMonth(), today.getMonth() + 1);
   if (d < today) d = new Date(today.getFullYear(), today.getMonth() + 1, (today.getMonth() + 1) % 12 + 1);
   const left = Math.round((d - today) / 864e5), m = d.getMonth() + 1;
-  $('twin').textContent = left ? `Yang terdekat ${m}.${m}, ${left} hari lagi. Siapin vouchernya.` : `Hari ini ${m}.${m}. Cek voucher Shopee sekarang.`;
-}
-if (!calm() && 'IntersectionObserver' in window) {
-  // Struk tercetak dari atas saat pertama terlihat
-  const io = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting) return;
-    io.disconnect();
-    $('slip').animate([{ clipPath: 'inset(0 0 100% 0)', translate: '0 -18px' }, { clipPath: 'inset(0 0 0 0)', translate: '0 0' }], { duration: 1100, easing: 'steps(14)' });
-  }, { threshold: .25 });
-  io.observe($('slip'));
+  $('twin-n').textContent = left ? `${left} hari lagi` : 'Hari ini';
+  $('twin').textContent = `Tanggal kembar ${m}.${m}. ${left ? 'Kalau nggak buru-buru, tunggu dan siapin vouchernya.' : 'Cek voucher Shopee sekarang.'}`;
 }
 // Papan setup: tiap langkah satu pedal, lampunya nyala kalau sudah diinjak
 const doneSteps = new Set(store.get('setup', []));
@@ -713,7 +692,7 @@ paintSetup();
 $('detail').addEventListener('click', e => {
   if (!e.target.closest('.d-setup')) return;
   hide($('detail'));
-  setTimeout(() => $('setup').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }), calm() ? 0 : 220);
+  setTimeout(() => $('tes').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }), calm() ? 0 : 220);
 });
 // Checklist unboxing diingat di perangkat ini
 const checks = [...document.querySelectorAll('.check input')], ticked = store.get('unbox', []);
@@ -721,6 +700,7 @@ checks.forEach((c, i) => {
   c.checked = !!ticked[i];
   c.addEventListener('change', () => { snd.pop(); store.set('unbox', checks.map(x => x.checked)); });
 });
+$('g-tes').addEventListener('click', () => hide($('guide')));
 $('g-tabs').addEventListener('keydown', e => {
   if (!/^Arrow(Left|Right)$/.test(e.key)) return;
   const t = $('panel-tips').hidden ? 'tips' : 'setup';
@@ -728,19 +708,12 @@ $('g-tabs').addEventListener('keydown', e => {
   $('tab-' + t).focus();
 });
 document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-rm], [data-open], [data-guide], [data-tab], [data-copy], [data-step], [data-real]');
+  const b = e.target.closest('[data-rm], [data-open], [data-guide], [data-tab], [data-copy], [data-step]');
   if (!b) return;
   const d = b.dataset;
   if (d.rm) toggleCmp(d.rm);
   if (d.open) openDetail(d.open);
   if (d.step) stepDetail(+d.step);
-  if ('real' in d) {
-    const on = b.getAttribute('aria-pressed') !== 'true', pic = $('detail').querySelector('.d-pic');
-    b.setAttribute('aria-pressed', on);
-    b.textContent = on ? 'Lihat versi potongan' : 'Lihat foto aslinya';
-    pic.classList.toggle('real', on);
-    pic.firstElementChild.src = on ? `images/${current}.webp` : cutout(byId(current));
-  }
   if (d.guide) openGuide(d.guide, +d.art);
   if (d.tab) setTab(d.tab);
   if (d.copy) {

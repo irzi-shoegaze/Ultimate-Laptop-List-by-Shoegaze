@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500..800&family=Onest:wght@400..700&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261224f">
+  <link rel="stylesheet" href="style.css?v=20261224g">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -47,6 +47,7 @@
 
 <header class="top wrap" id="top">
   <a class="brand" href="./"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#d3216a"/><circle cx="17" cy="17" r="10" fill="#1b161d"/><path d="M17 17 22.500 10.500" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg><span>Ultimate Laptop List <small>by Shoegaze</small></span></a>
+  <a class="btn tes-btn" href="#tes">Tes unit</a>
   <a class="btn setup-btn" href="#setup"><span class="lg">Panduan setup</span><span class="sm">Setup</span></a>
   <button class="icon-btn" id="sound" aria-pressed="false" aria-label="Suara pedal"><svg class="i off" aria-hidden="true"><use href="#i-mute"/></svg><svg class="i on" aria-hidden="true"><use href="#i-sound"/></svg></button>
   <button class="icon-btn" id="theme" aria-label="Ganti tema terang atau gelap"><svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
@@ -105,19 +106,34 @@
   </section>
 
   <section class="sec wrap buy" id="checkout">
-    <div>
+    <div class="buy-h">
       <h2 class="sec-h">Sebelum checkout</h2>
+      <p class="twin"><b id="twin-n"></b><span id="twin"></span></p>
+    </div>
+    <div>
       <ul>
         <li><b>Asuransi dan packing kayu</b>Wajib. Packing kayu nambah sekitar Rp80–100rb.</li>
-        <li><b>Tunggu tanggal kembar kalau nggak buru-buru</b><span id="twin"></span></li>
         <li><b>Rekam video unboxing</b>Mulai dari paket masih tersegel, resi kelihatan.</li>
         <li><b>Hindari Axioo, Advan, Tecno, Infinix</b>Urusan garansinya belum terjamin.</li>
       </ul>
       <button class="btn btn-line" data-guide="tips">Baca tips lengkap</button>
     </div>
-    <div class="slip-box">
-      <div class="slip" id="slip"></div>
-      <a class="link" href="#hero">Ganti laptop di pedal</a>
+  </section>
+
+  <section class="sec wrap" id="tes">
+    <div class="sec-top"><h2 class="sec-h">Paketnya sampai? Tes unitnya di sini.</h2>
+      <p>Buka halaman ini di laptop barunya, sambil video unboxing masih jalan. Nggak perlu install apa-apa.</p>
+      <button class="btn btn-main t-send" id="t-send">Kirim link ke laptopnya</button></div>
+    <div class="tes">
+      <div class="rig" id="rig">
+        <div class="lid"><i class="lens" aria-hidden="true"></i><div class="scr" id="scr"></div></div>
+        <div class="deck" aria-hidden="true"><i class="spk" id="spk-kiri"></i><div class="keys" id="keys"></div><i class="spk" id="spk-kanan"></i><i class="pad"></i></div>
+      </div>
+      <div class="t-side">
+        <ol class="t-list" id="t-list"></ol>
+        <p class="t-sum" id="t-sum" aria-live="polite"></p>
+        <div class="t-act"><button class="btn btn-main" id="t-copy">Salin laporan</button><button class="link" id="t-reset">Ulang dari awal</button></div>
+      </div>
     </div>
   </section>
 
@@ -174,7 +190,8 @@
         <li><label class="check"><input type="checkbox">Mulai rekam sebelum paket dibuka, resi terlihat jelas</label></li>
         <li><label class="check"><input type="checkbox">Cek segel dus dan nomor seri cocok dengan unit fisik</label></li>
         <li><label class="check"><input type="checkbox">Periksa fisik: lecet, kerapatan engsel, keyboard</label></li>
-        <li><label class="check"><input type="checkbox">Nyalakan: cek dead pixel layar dan spesifikasi di Settings</label></li></ul></article>
+        <li><label class="check"><input type="checkbox">Nyalakan: cek dead pixel layar dan spesifikasi di Settings</label></li></ul>
+        <a class="btn btn-line" id="g-tes" href="#tes">Buka tes unit</a></article>
       <article><h3>Brand yang dihindari</h3><p><b>Axioo, Advan, Tecno, Infinix.</b> Hindari brand lokal atau brand yang bukan spesialis laptop, after-sales dan urusan garansinya belum terjamin.</p></article>
       <article><h3>Soal harga laptop</h3><ul>
         <li>Andelin voucher Shopee atau beli pas tanggal kembar (10.10, 11.11, 12.12).</li>
@@ -206,7 +223,8 @@
 <div class="toast" id="toast" role="status" popover="manual"></div>
 
 <noscript><p class="wrap">Aktifkan JavaScript buat lihat daftar laptopnya.</p></noscript>
-<script src="data.js?v=20261224f"></script>
-<script src="app.js?v=20261224f"></script>
+<script src="data.js?v=20261224g"></script>
+<script src="app.js?v=20261224g"></script>
+<script src="tes.js?v=20261224g"></script>
 </body>
 </html>
