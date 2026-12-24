@@ -5,7 +5,7 @@ const KEYS = [
   'Tab:Tab:1.5 KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft:[ BracketRight:] Backslash:\\:1.5',
   'CapsLock:Caps:1.8 KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon:; Quote:\' Enter:Enter:2.2',
   'ShiftLeft:Shift:2.3 KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma:, Period:. Slash:/ ShiftRight:Shift:2.7',
-  'ControlLeft:Ctrl:1.3 MetaLeft:Win AltLeft:Alt Space::5.5 AltRight:Alt ControlRight:Ctrl ArrowLeft:← ArrowUp:↑ ArrowDown:↓ ArrowRight:→'
+  'ControlLeft:Ctrl:1.3 MetaLeft:Win AltLeft:Alt Space::5.5 AltRight:Alt ControlRight:Ctrl ArrowLeft:← ArrowUp+ArrowDown ArrowRight:→'
 ].map(r => r.split(' ').map(k => { const [code, label, w] = k.split(':'); return { code, label: label ?? code.replace('Key', ''), w: w || 1 }; }));
 
 const COLORS = ['#fff', '#000', '#f00', '#0f0', '#00f'];
@@ -22,7 +22,10 @@ const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`);
 
 let test = 'spek', marks = store.get('tes', {}), hit = new Set(), typing = false, lastEsc = 0, cam = null, camRun = 0;
 
-$('keys').innerHTML = KEYS.map(r => `<div>${r.map(k => `<i data-code="${k.code}" style="flex-grow:${k.w}">${esc(k.label)}</i>`).join('')}</div>`).join('');
+// Panah atas dan bawah berbagi satu kolom, seperti di keyboard laptop
+$('keys').innerHTML = KEYS.map(r => `<div>${r.map(k => k.code === 'ArrowUp+ArrowDown'
+  ? '<span><i data-code="ArrowUp">↑</i><i data-code="ArrowDown">↓</i></span>'
+  : `<i data-code="${k.code}" style="flex-grow:${k.w}">${esc(k.label)}</i>`).join('')}</div>`).join('');
 
 /* Spek */
 function gpuName() {
@@ -47,29 +50,31 @@ function refreshRate() {
   });
 }
 
-/* Isi layar laptop */
+/* scr: isi layar laptop. note: penjelasan di luar layar, jadi ukuran laptopnya selalu tetap */
+const go = (run, label) => `<button class="btn t-go" data-run="${run}">${label}</button>`;
 const VIEWS = {
-  spek: () => `<dl class="t-spec"><dt>GPU</dt><dd>${esc(gpuName())}</dd>
+  spek: () => [`<dl class="t-spec"><dt>GPU</dt><dd>${esc(gpuName())}</dd>
     <dt>CPU</dt><dd>${navigator.hardwareConcurrency || '?'} thread</dd>
     <dt>Layar</dt><dd>${Math.round(screen.width * devicePixelRatio)} × ${Math.round(screen.height * devicePixelRatio)}</dd>
     <dt>Refresh rate</dt><dd id="t-hz">ngukur…</dd>
-    <dt>Sentuh</dt><dd>${navigator.maxTouchPoints ? `ya, ${navigator.maxTouchPoints} jari` : 'tidak'}</dd></dl>
-    <p>Cocokin sama yang kamu beli. RAM dan nama CPU lengkap ada di Settings, System, About.</p>`,
-  layar: () => `<p>Cari titik yang warnanya beda sendiri. Klik atau tekan spasi buat ganti warna, Esc buat keluar.</p>
-    <button class="btn t-go" data-run="layar">Mulai layar penuh</button>`,
-  keyboard: () => `<p><b class="t-big" id="t-n">${hit.size}</b> tombol nyala</p>
-    <p>${typing ? 'Pencet semua tombol satu-satu. Selesai? Tekan Esc dua kali.' : 'Klik mulai, lalu pencet semua tombol satu-satu. Tombol F kadang perlu ditahan bareng Fn.'}</p>
-    <button class="btn t-go" data-run="keyboard">${typing ? 'Berhenti' : hit.size ? 'Ulangi' : 'Mulai'}</button>`,
-  speaker: () => `<p>Volume 50% dulu. Suaranya harus keluar dari sisi yang benar dan nggak pecah.</p>
-    <div class="t-row"><button class="btn t-go" data-run="kiri">Kiri</button><button class="btn t-go" data-run="kanan">Kanan</button><button class="btn t-go" data-run="sapu">Bass ke treble</button></div>`,
-  kamera: () => cam ? `<video id="t-vid" autoplay muted playsinline></video><div class="t-mic"><span>Mic, coba ngomong</span><i><b id="t-lvl"></b></i></div><button class="btn t-go" data-run="kamera">Matikan</button>`
-    : `<p>Gambarnya cuma tampil di sini, nggak direkam dan nggak dikirim ke mana-mana.</p><button class="btn t-go" data-run="kamera">Nyalakan kamera dan mic</button>`,
-  sentuh: () => navigator.maxTouchPoints ? `<p>Usap seluruh layar sampai semua kotaknya terisi. Kotak yang tetap kosong berarti area itu nggak respon.</p><button class="btn t-go" data-run="sentuh">Mulai layar penuh</button>`
-    : '<p>Perangkat ini nggak kebaca punya layar sentuh. Kalau laptopmu memang bukan touchscreen, pilih "Nggak ada".</p>'
+    <dt>Sentuh</dt><dd>${navigator.maxTouchPoints ? `ya, ${navigator.maxTouchPoints} jari` : 'tidak'}</dd></dl>`,
+    'Cocokin sama yang kamu beli. RAM dan nama CPU lengkap ada di Settings, System, About.'],
+  layar: () => [`<div class="t-bars" aria-hidden="true">${COLORS.map(x => `<i style="background:${x}"></i>`).join('')}</div>${go('layar', 'Mulai layar penuh')}`,
+    'Cari titik yang warnanya beda sendiri. Klik atau spasi buat ganti warna, Esc buat keluar.'],
+  keyboard: () => [`<p><b class="t-big" id="t-n">${hit.size}</b> tombol nyala</p>${go('keyboard', typing ? 'Berhenti' : hit.size ? 'Ulangi' : 'Mulai')}`,
+    typing ? 'Pencet semua tombol satu-satu. Selesai? Tekan Esc dua kali.' : 'Klik mulai, lalu pencet semua tombol. Tombol F kadang perlu ditahan bareng Fn.'],
+  speaker: () => [`<div class="t-lr">${go('kiri', 'Kiri')}${go('kanan', 'Kanan')}</div>${go('sapu', 'Bass ke treble')}`,
+    'Volume 50% dulu. Suaranya harus keluar dari sisi yang benar dan nggak pecah.'],
+  kamera: () => [cam ? `<video id="t-vid" autoplay muted playsinline></video><div class="t-mic"><span>Mic</span><i><b id="t-lvl"></b></i>${go('kamera', 'Matikan')}</div>` : go('kamera', 'Nyalakan kamera dan mic'),
+    cam ? 'Gambarnya jelas? Coba ngomong, bar mic-nya harus gerak.' : 'Cuma tampil di sini, nggak direkam dan nggak dikirim ke mana-mana.'],
+  sentuh: () => navigator.maxTouchPoints
+    ? [go('sentuh', 'Mulai layar penuh'), 'Usap seluruh layar sampai semua kotaknya terisi. Kotak yang tetap kosong berarti nggak respon.']
+    : ['<p>Layar sentuh nggak kebaca.</p>', 'Kalau laptopmu memang bukan touchscreen, pilih "Nggak ada".']
 };
 function paintTest() {
-  const opts = test === 'sentuh' || test === 'kamera' ? ['ok', 'bad', 'na'] : ['ok', 'bad'];
-  $('scr').innerHTML = `<h3>${TESTS[test].name}</h3><div class="t-main">${VIEWS[test]()}</div>
+  const opts = test === 'sentuh' || test === 'kamera' ? ['ok', 'bad', 'na'] : ['ok', 'bad'], [scr, note] = VIEWS[test]();
+  $('scr').innerHTML = scr;
+  $('t-panel').innerHTML = `<h3>${TESTS[test].name}</h3><p>${note}</p>
     <div class="t-mark" role="group" aria-label="Hasil ${TESTS[test].name}">${opts.map(o => `<button data-mark="${o}" aria-pressed="${marks[test] === o}">${MARKS[o]}</button>`).join('')}</div>`;
   $('rig').dataset.test = test;
   $('rig').classList.toggle('typing', typing);
@@ -80,6 +85,9 @@ function paintTest() {
 }
 function paintList() {
   $('t-list').innerHTML = Object.entries(TESTS).map(([k, t]) => `<li><button data-test="${k}" aria-current="${k === test}"><span><b>${t.name}</b>${t.short}</span><em class="${marks[k] || ''}">${MARKS[marks[k]] || 'Belum'}</em></button></li>`).join('');
+  // Di HP daftarnya jadi baris geser, jadi tes yang aktif digeser ke tengah
+  const list = $('t-list'), on = list.querySelector('[aria-current=true]').parentNode;
+  list.scrollTo({ left: on.offsetLeft - (list.clientWidth - on.offsetWidth) / 2, behavior: calm() ? 'auto' : 'smooth' });
   const n = Object.keys(TESTS).filter(k => marks[k]).length, bad = Object.values(marks).includes('bad');
   $('t-sum').textContent = n < 6 ? `${n} dari 6 dites` : bad ? 'Ada yang bermasalah. Kirim laporan ini ke seller sebelum pesanan diselesaikan.' : 'Semua aman. Lanjut setup.';
   $('t-copy').disabled = !n;
@@ -203,8 +211,8 @@ $('tes').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (typing && b.dataset.run !== 'keyboard') typing = false;
-  const { run, mark, test: go } = b.dataset;
-  if (go) { pickTest(go); $('t-list').querySelector(`[data-test="${go}"]`).focus({ preventScroll: true }); }
+  const { run, mark, test: pick } = b.dataset;
+  if (pick) { pickTest(pick); $('t-list').querySelector(`[data-test="${pick}"]`).focus({ preventScroll: true }); }
   if (run === 'layar' || run === 'sentuh') openFull(run, b);
   if (run === 'keyboard') {
     typing = !typing;
@@ -220,7 +228,7 @@ $('tes').addEventListener('click', e => {
     snd.pop();
     const ks = Object.keys(TESTS), next = marks[test] && ks.slice(ks.indexOf(test) + 1).find(k => !marks[k]);
     next ? pickTest(next) : paintTest();
-    ($('scr').querySelector('[data-run]') || $('scr').querySelector('[data-mark]')).focus({ preventScroll: true });
+    ($('scr').querySelector('[data-run]') || $('t-panel').querySelector('[data-mark]')).focus({ preventScroll: true });
   }
 });
 document.addEventListener('pointerdown', e => { if (typing && !e.target.closest('#tes')) { typing = false; paintTest(); } });

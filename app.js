@@ -135,11 +135,16 @@ const cards = new Map(LAPTOPS.map(l => {
 const groups = {};
 function group(key, title, say) {
   const g = groups[key] ??= Object.assign(document.createElement('div'), { className: title ? 'group' : 'group flat' });
-  if (!g.firstChild) g.innerHTML = (title ? `<div class="g-head"><h3>${title}</h3><p>${say}</p></div>` : '') + '<div class="cards"></div>';
+  if (!g.firstChild) g.innerHTML = (title ? `<div class="g-head"><h3>${title} <small></small></h3><p>${say}</p></div>` : '') + '<div class="cards"></div>';
   return g;
 }
 function layout(list) {
-  const fill = (g, ls) => { g.lastElementChild.replaceChildren(...ls.map(l => cards.get(l.id))); return g; };
+  const fill = (g, ls) => {
+    g.lastElementChild.replaceChildren(...ls.map(l => cards.get(l.id)));
+    const n = g.querySelector('.g-head small');
+    if (n) n.textContent = ls.length;
+    return g;
+  };
   if (!list.length) return [];
   if (state.sort !== 'tier') return [fill(group('flat'), list)];
   return Object.keys(TIERS).flatMap(t => {
@@ -350,6 +355,7 @@ function openDetail(id, from) {
         ${moved(l) ? `<p class="d-was"><b class="${dropped(l) ? 'down' : ''}">${moved(l)}</b> dari ${rp(l.was[0])} (${tgl(l.was[1])})</p>` : ''}
         <p class="d-meta">${l.habis ? 'Stok habis. Ini harga terakhir, dicek' : 'Harga dicek'} ${tgl(l.checked)}${l.store ? `, ${l.store}` : ''}.${l.habis ? '' : ' Bisa berubah sewaktu-waktu.'} <a class="link" href="${waMe(l.habis ? `Halo, gw nemu ${l.name} yang masih ada stoknya. Link: ` : `Halo, link atau harga ${l.name} udah beda. ${url}`)}" target="_blank" rel="noopener">${l.habis ? 'Nemu yang masih jual? Kabarin' : 'Harga beda atau link mati? Kabarin'}</a></p>
         ${specs(l)}
+        ${l.habis ? '' : '<button class="link d-save">Kapan kebeli kalau nabung?</button>'}
       </div>
       <div class="d-met">${meters(l)}
         <p class="d-meta">Baterai beban berat ~${dec(heavy(l))} jam. Semua angka baterai perkiraan.</p></div>
@@ -527,6 +533,8 @@ const score = l => TIER_BASE[l.tier]
   + dial.bat * .4 * span(l.bat[1], 5, 18)
   + dial.light * .4 * span(-l.weight, -2.3, -1)
   + dial.game * .6 * span(l.gaming, 2, 5);
+const save = { id: '', have: 5, per: 1, ...store.get('nabung', {}) };
+if (byId(save.id)?.habis) save.id = '';
 let ranked = [], pos = 0, shown = null, shownPrice = 0, tween, wait = 0, lastOut = 0;
 
 function retune() {
@@ -559,6 +567,7 @@ function output() {
   $('amp-tier').innerHTML = `<b>${TIERS[l.tier]}</b><span class="xl">. ${TIER_SAY[l.tier]}</span>`;
   $('amp-name').textContent = l.name;
   $('amp-cpu').innerHTML = `${l.cpu}, ${l.ram.split(' ')[0]}<span class="xl"> ${l.ram.split(' ')[1]}, ${l.ssd}</span>`;
+  if (!save.id) paintSave();
   $('amp-facts').innerHTML = `<li>Baterai <b>~${l.bat[1]} jam</b></li><li>Berat <b>${dec(l.weight)} kg</b></li><li>Gaming <b>${l.gaming}/5</b></li>`;
   const img = Object.assign(new Image(), { src: cutout(l), alt: '' });
   cancelAnimationFrame(tween);
@@ -626,7 +635,49 @@ $('picks').addEventListener('click', e => {
   output();
 });
 
+/* Nabung: kapan uangnya cukup, dan tanggal kembar terdekat sesudahnya */
+function twinAfter(d) {
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getMonth() + 1);
+  return x >= d ? x : new Date(d.getFullYear(), d.getMonth() + 1, (d.getMonth() + 1) % 12 + 1);
+}
+function plan(price, have, per, from = new Date()) {
+  const months = Math.max(0, Math.ceil((price - have) / per - 1e-9)), start = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+  // Tanggal 31 di bulan yang lebih pendek jatuh ke hari terakhir bulan itu
+  const last = new Date(start.getFullYear(), start.getMonth() + months + 1, 0).getDate();
+  return { months, twin: twinAfter(new Date(start.getFullYear(), start.getMonth() + months, Math.min(start.getDate(), last))) };
+}
+function paintSave() {
+  const l = byId(save.id) || shown;
+  if (!l) return;
+  const have = save.have * 1e6, per = save.per * 1e6, { months, twin } = plan(l.price, have, per), m = twin.getMonth() + 1;
+  $('s-lap').value = l.id;
+  for (const k of ['have', 'per']) {
+    const el = $('s-' + k);
+    el.value = save[k];
+    el.style.setProperty('--p', (save[k] - el.min) / (el.max - el.min) * 100 + '%');
+    $(`s-${k}-o`).textContent = jt(save[k] * 1e6);
+  }
+  $('s-kick').textContent = months ? `Nabung ${months} bulan, beli pas ${m}.${m}` : `Uangnya cukup. Tanggal kembar terdekat ${m}.${m}`;
+  $('s-when').textContent = twin.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  $('s-note').textContent = months ? `Kurang ${rp(l.price - have)} dari harga ${rp(l.price)}. Harganya bisa berubah sampai saat itu.` : `Harga ${rp(l.price)}, sisa ${rp(have - l.price)} buat ongkir, asuransi, dan antigores.`;
+  // Satu kotak per bulan nabung, yang pertama uang yang sudah ada
+  const pct = Math.min(100, have / l.price * 100);
+  $('s-bar').innerHTML = `<i style="flex:${pct} 0 0"></i>` + (months <= 36 ? Array.from({ length: months }, (_, i) => `<u style="flex:${Math.min(per, l.price - have - per * i) / l.price * 100} 0 0"></u>`).join('') : `<u style="flex:${100 - pct} 0 0"></u>`);
+}
+
+/* Geser di HP: foto di hasil pedal dan di detail */
+function onSwipe(el, sel, fn) {
+  let x, y;
+  el.addEventListener('touchstart', e => { x = e.touches.length === 1 && e.target.closest(sel) ? e.touches[0].clientX : null; y = e.touches[0].clientY; }, { passive: true });
+  el.addEventListener('touchend', e => {
+    if (x == null) return;
+    const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.6) { e.preventDefault(); fn(dx < 0 ? 1 : -1); }
+  });
+}
+
 /* Isi statis */
+$('s-lap').innerHTML = [...LAPTOPS].filter(l => !l.habis).sort((a, b) => a.price - b.price).map(l => `<option value="${l.id}">${l.name}, ${jt(l.price)}</option>`).join('');
 $('f-range').innerHTML = Object.entries(RANGES).map(([k, [n, f]]) => `<option value="${k}">${n}${k === 'all' ? '' : ` (${LAPTOPS.filter(f).length})`}</option>`).join('');
 $('f-tier').innerHTML = '<option value="">Semua tier</option>' + Object.entries(TIERS).map(([k, n]) => `<option value="${k}">${n} (${LAPTOPS.filter(l => l.tier === +k).length})</option>`).join('');
 for (const el of document.querySelectorAll('[data-updated]')) el.textContent = tgl(UPDATED);
@@ -647,6 +698,22 @@ $('f-brand').addEventListener('change', e => { state.brand = e.target.value; ren
 for (const id of ['reset', 'empty-reset']) $(id).addEventListener('click', () => { reset(); render(); });
 $('budget-go').addEventListener('click', () => { reset(); state.max = dial.budget * 1e6; state.ready = true; render(); toList(); });
 for (const id of ['amp', 'amp-more']) $(id).addEventListener('click', () => openDetail(shown.id, $('amp-img').lastElementChild));
+for (const k of ['have', 'per']) $('s-' + k).addEventListener('input', e => { save[k] = +e.target.value; store.set('nabung', save); paintSave(); });
+$('s-lap').addEventListener('change', e => { save.id = e.target.value; store.set('nabung', save); paintSave(); });
+onSwipe($('stage'), '.amp, .amp-txt', n => {
+  if (ranked.length < 2) return;
+  pos = (pos + n + ranked.length) % ranked.length;
+  snd.pop();
+  output();
+});
+onSwipe($('detail'), '.d-pic', stepDetail);
+if ('IntersectionObserver' in window) {
+  // Tandai bagian yang sedang dilihat di navigasi bawah
+  const links = [...$('dock').children], io = new IntersectionObserver(es => {
+    for (const e of es) if (e.isIntersecting) for (const a of links) a.hash === '#' + e.target.id ? a.setAttribute('aria-current', true) : a.removeAttribute('aria-current');
+  }, { rootMargin: '-45% 0px -54% 0px' });
+  for (const a of links) io.observe(document.querySelector(a.hash));
+}
 $('ready-btn').addEventListener('click', () => { state.ready = !state.ready; render(); });
 $('wish-btn').addEventListener('click', () => { state.onlyWish = !state.onlyWish; render(); });
 $('cmp-clear').addEventListener('click', () => { state.cmp = []; renderTray(); });
@@ -661,9 +728,7 @@ $('sound').addEventListener('click', () => {
 // Tanggal kembar berikutnya (1.1, 2.2, dst.)
 {
   const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  let d = new Date(today.getFullYear(), today.getMonth(), today.getMonth() + 1);
-  if (d < today) d = new Date(today.getFullYear(), today.getMonth() + 1, (today.getMonth() + 1) % 12 + 1);
-  const left = Math.round((d - today) / 864e5), m = d.getMonth() + 1;
+  const d = twinAfter(today), left = Math.round((d - today) / 864e5), m = d.getMonth() + 1;
   $('twin-n').textContent = left ? `${left} hari lagi` : 'Hari ini';
   $('twin').textContent = `Tanggal kembar ${m}.${m}. ${left ? 'Kalau nggak buru-buru, tunggu dan siapin vouchernya.' : 'Cek voucher Shopee sekarang.'}`;
 }
@@ -690,9 +755,11 @@ document.querySelector('.board').addEventListener('click', e => {
 });
 paintSetup();
 $('detail').addEventListener('click', e => {
-  if (!e.target.closest('.d-setup')) return;
+  const nabung = e.target.closest('.d-save');
+  if (!nabung && !e.target.closest('.d-setup')) return;
+  if (nabung) { save.id = current; store.set('nabung', save); paintSave(); }
   hide($('detail'));
-  setTimeout(() => $('tes').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }), calm() ? 0 : 220);
+  setTimeout(() => $(nabung ? 'nabung' : 'tes').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }), calm() ? 0 : 220);
 });
 // Checklist unboxing diingat di perangkat ini
 const checks = [...document.querySelectorAll('.check input')], ticked = store.get('unbox', []);
