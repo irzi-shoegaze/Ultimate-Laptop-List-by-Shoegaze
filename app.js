@@ -7,12 +7,11 @@ const TIER_SAY = {
   5: 'Laptopnya oke, harganya yang belum. Tunggu diskon.'
 };
 const RANGES = {
-  all: ['Semua', () => true],
+  all: ['Semua harga', () => true],
   low: ['Di bawah 10 jt', l => l.price < 10e6],
   mid: ['10–14 jt', l => l.price >= 10e6 && l.price < 14e6],
   high: ['14–20 jt', l => l.price >= 14e6],
-  new: ['Baru', l => l.isNew],
-  wish: ['Wishlist', l => state.wish.has(l.id)]
+  new: ['Baru masuk', l => l.isNew]
 };
 const SORTS = {
   tier: (a, b) => a.tier - b.tier || a.price - b.price,
@@ -27,6 +26,11 @@ const EASE = 'cubic-bezier(.22, 1, .36, 1)';
 
 const $ = id => document.getElementById(id);
 const icon = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const cutout = l => `images/cut/${l.id}.webp`;
+// Laptop baru yang belum punya foto potongan memakai foto biasa
+document.addEventListener('error', e => {
+  if (e.target.tagName === 'IMG' && e.target.src.includes('/images/cut/')) e.target.src = e.target.src.replace('/cut/', '/');
+}, true);
 const byId = id => LAPTOPS.find(l => l.id === id);
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rp = n => 'Rp' + n.toLocaleString('id-ID');
@@ -42,94 +46,113 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 
-const state = { range: 'all', tiers: new Set(), brand: null, max: null, q: '', sort: 'tier', wish: new Set(store.get('wl', []).filter(byId)), cmp: [] };
+const state = { range: 'all', tier: 0, brand: '', max: null, q: '', sort: 'tier', onlyWish: false, wish: new Set(store.get('wl', []).filter(byId)), cmp: [] };
 
-/* Cards */
+/* Suara: disintesis langsung, mati sampai pengunjung menyalakannya */
+const snd = {
+  on: store.get('sound', false), ctx: null,
+  play(fn) {
+    if (!this.on) return;
+    this.ctx ??= new AudioContext();
+    this.ctx.resume();
+    fn(this.ctx, this.ctx.currentTime);
+  },
+  tone(type, f, len, vol) {
+    this.play((c, t) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .6, t + len);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+      o.connect(g).connect(c.destination); o.start(t); o.stop(t + len);
+    });
+  },
+  tick(k) { this.tone('square', 900 + k * 700, .018, .035); if (this.on) navigator.vibrate?.(4); },
+  pop() { this.tone('sine', 520, .09, .12); },
+  // Akor dengan delay, tiap injakan ganti akor
+  chord() {
+    this.play((c, t) => {
+      const roots = [[110, 164.8, 220, 277.2, 329.6], [92.5, 138.6, 185, 277.2, 329.6], [73.4, 146.8, 220, 277.2, 370]];
+      const notes = roots[this.n = ((this.n ?? -1) + 1) % 3];
+      const lp = c.createBiquadFilter(), out = c.createGain(), dl = c.createDelay(1), fb = c.createGain();
+      lp.frequency.setValueAtTime(400, t); lp.frequency.linearRampToValueAtTime(1500, t + .25); lp.frequency.exponentialRampToValueAtTime(300, t + 1.8);
+      out.gain.setValueAtTime(.0001, t); out.gain.exponentialRampToValueAtTime(.045, t + .06); out.gain.exponentialRampToValueAtTime(.0001, t + 1.9);
+      dl.delayTime.value = .27; fb.gain.value = .42;
+      lp.connect(out); out.connect(c.destination); out.connect(dl); dl.connect(fb).connect(dl); dl.connect(c.destination);
+      for (const f of notes) for (const d of [-9, 8]) {
+        const o = c.createOscillator();
+        o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = d;
+        o.connect(lp); o.start(t); o.stop(t + 2);
+      }
+      setTimeout(() => dl.disconnect(), 5000);
+    });
+  }
+};
+
+/* Bagian kecil yang dipakai di beberapa tempat */
 // Semua meter searah: makin penuh makin bagus. Berat dibalik, makin ringan makin penuh.
 const rank = (v, steps) => 1 + steps.filter(s => v >= s).length;
-const meter = (label, val, n) => `<div class="meter m${n >= 4 ? 3 : n === 3 ? 2 : 1}"><p>${label} <b>${val}</b></p><div class="bar">${[1, 2, 3, 4, 5].map(i => `<i${i <= n ? ' class="on"' : ''}></i>`).join('')}</div></div>`;
+const meter = (label, val, n) => `<div class="meter"><p>${label} <b>${val}</b></p><div>${[1, 2, 3, 4, 5].map(i => `<i${i <= n ? ' class="on"' : ''}></i>`).join('')}</div></div>`;
 const meters = l => `<div class="meters">
   ${meter('Baterai', `~${l.bat[1]} jam`, rank(l.bat[1], [7, 9, 12, 16]))}
   ${meter('Berat', `${dec(l.weight)} kg`, rank(-l.weight, [-1.9, -1.65, -1.45, -1.25]))}
   ${meter('Kuliah/kerja', `${l.kuliah}/5`, l.kuliah)}
   ${meter('Gaming', `${l.gaming}/5`, l.gaming)}
 </div>`;
-const die = l => `<span class="die ${brand(l)}"></span>`;
-const upg = (yes, no) => yes ? '<span class="up yes">bisa upgrade</span>' : `<span class="up">${no}</span>`;
+const upg = (yes, no) => `<span class="up">${yes ? 'bisa upgrade' : no}</span>`;
 const specs = l => `<dl class="specs">
-  <dt>CPU</dt><dd>${die(l)}${l.cpu}</dd>
+  <dt>CPU</dt><dd>${l.cpu}</dd>
   <dt>GPU</dt><dd>${l.gpu}</dd>
   <dt>RAM</dt><dd>${l.ram} ${upg(l.ramUp, 'soldered')}</dd>
   <dt>SSD</dt><dd>${l.ssd} ${upg(l.ssdUp, 'slot terbatas')}</dd>
 </dl>`;
-const tierTag = l => `<span class="tag t${l.tier}">${TIERS[l.tier]}</span>`;
-const labels = l => `<div class="labels">${tierTag(l)}${l.isNew ? '<span class="tag new">Baru</span>' : ''}${l.verify ? '<span class="tag warn">Cek varian</span>' : ''}</div>`;
-// Foto kotak diperbesar sedikit supaya laptopnya tidak kekecilan di bingkai lebar
-const fit = `onload="this.classList.toggle('sq', this.naturalWidth / this.naturalHeight < 1.15)"`;
-const shot = (l, lazy) => `<img src="images/${l.id}.webp" alt="${l.name}" width="880" height="550" ${lazy ? 'loading="lazy"' : ''} decoding="async" ${fit}>`;
 
 const cards = new Map(LAPTOPS.map(l => {
   const el = document.createElement('article');
-  el.className = 'card t' + l.tier;
+  el.className = 'card';
   el.dataset.id = l.id;
   el.innerHTML = `
-    <figure class="shot ${l.shot}">${shot(l, true)}</figure>
-    <button class="icon-btn heart" data-act="wish" aria-pressed="false" aria-label="Simpan ${l.name} ke wishlist">${icon('heart')}</button>
-    <div class="body">
-      ${labels(l)}
-      <h3><button data-act="open" aria-haspopup="dialog">${l.name}</button></h3>
-      <p class="price"><strong>${jt(l.price)}</strong><span>dicek ${tgl(l.checked)}</span></p>
-      ${specs(l)}
-      ${meters(l)}
-      <div class="acts">
-        ${l.shopee.length > 1
-          ? `<button class="btn btn-main" data-act="open" aria-haspopup="dialog">${icon('bag')}${l.shopee.length} link Shopee</button>`
-          : `<a class="btn btn-main" href="${shopUrl(l.shopee[0])}" target="_blank" rel="noopener">${icon('bag')}Shopee</a>`}
-        <button class="btn btn-line cmp" data-act="cmp" aria-pressed="false">${icon('scale')}Bandingkan</button>
-      </div>
-    </div>`;
+    <button class="pic" data-act="open" aria-haspopup="dialog" aria-label="Detail ${l.name}">
+      <img src="${cutout(l)}" alt="" width="600" height="480" loading="lazy" decoding="async">
+      <span class="peek"><span>Baterai<b>~${l.bat[1]} jam</b></span><span>Berat<b>${dec(l.weight)} kg</b></span><span>Gaming<b>${l.gaming}/5</b></span></span>
+    </button>
+    ${l.verify ? '<span class="flag">Cek varian</span>' : l.isNew ? '<span class="flag">Baru</span>' : ''}
+    <div class="quick">
+      <button class="icon-btn cmp" data-act="cmp" aria-pressed="false" aria-label="Bandingkan ${l.name}" title="Bandingkan">${icon('scale')}</button>
+      <button class="icon-btn heart" data-act="wish" aria-pressed="false" aria-label="Simpan ${l.name} ke wishlist" title="Wishlist">${icon('heart')}</button>
+    </div>
+    <h4><button data-act="open" aria-haspopup="dialog" tabindex="-1">${l.name}</button></h4>
+    <p class="sub">${l.cpu}, ${l.ram.split(' ')[0]}</p>
+    <p class="price">${jt(l.price)}</p>`;
   return [l.id, el];
 }));
 
-/* Petak pembuka tiap tier. Lebarnya mengisi sisa kolom supaya baris selalu penuh. */
-const tiles = {};
-const BEST = [
-  ['Termurah', l => -l.price, l => jt(l.price)],
-  ['Baterai terawet', l => l.bat[1], l => `~${l.bat[1]} jam`],
-  ['Paling ringan', l => -l.weight, l => `${dec(l.weight)} kg`],
-  ['Gaming terkuat', l => l.gaming, l => `${l.gaming}/5`]
-];
-const champs = ls => ls.length < 2 ? '' : `<ul class="best-of">${BEST.map(([n, score, show]) => {
-  const l = ls.reduce((a, b) => score(b) > score(a) ? b : a);
-  if (n === 'Gaming terkuat' && l.gaming < 4) return '';
-  return `<li><button data-open="${l.id}" aria-haspopup="dialog"><span>${n}</span><strong>${l.name}</strong><b class="num">${show(l)}</b></button></li>`;
-}).join('')}</ul>`;
-function tile(t, ls) {
-  const el = tiles[t] ??= Object.assign(document.createElement('div'), { className: 'tile t' + t });
-  const n = ls.length, p = ls.map(l => l.price), lo = Math.min(...p), hi = Math.max(...p);
-  el.style.setProperty('--s2', n === 1 ? 2 : 2 - n % 2);
-  el.style.setProperty('--s3', n === 1 ? 3 : 3 - n % 3);
-  el.innerHTML = `<div><h3>${TIERS[t]}</h3><p>${TIER_SAY[t]}</p></div>${champs(ls)}<p class="sum num"><span>${n} laptop</span><span>${lo === hi ? jt(lo) : `${jt(lo).replace(' jt', '')}–${jt(hi).slice(2)}`}</span></p>`;
-  return el;
+/* Daftar */
+const groups = {};
+function group(key, title, say) {
+  const g = groups[key] ??= Object.assign(document.createElement('div'), { className: title ? 'group' : 'group flat' });
+  if (!g.firstChild) g.innerHTML = (title ? `<div class="g-head"><h3>${title}</h3><p>${say}</p></div>` : '') + '<div class="cards"></div>';
+  return g;
 }
 function layout(list) {
-  if (state.sort !== 'tier' || list.length < 4) return list.map(l => cards.get(l.id));
+  const fill = (g, ls) => { g.lastElementChild.replaceChildren(...ls.map(l => cards.get(l.id))); return g; };
+  if (!list.length) return [];
+  if (state.sort !== 'tier') return [fill(group('flat'), list)];
   return Object.keys(TIERS).flatMap(t => {
     const ls = list.filter(l => l.tier === +t);
-    return ls.length ? [tile(t, ls), ...ls.map(l => cards.get(l.id))] : [];
+    return ls.length ? [fill(group(t, TIERS[t], TIER_SAY[t]), ls)] : [];
   });
 }
 
+const matches = (l, q) => {
+  const hay = `${/2[25]6V/.test(l.cpu) ? 'lunar lake ' : ''}${l.name} ${l.cpu} ${l.gpu} ${l.ram} ${l.ssd} ${TIERS[l.tier]}`.toLowerCase();
+  return q.trim().toLowerCase().split(/\s+/).every(w => hay.includes(w));
+};
 function filtered() {
-  const words = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  return LAPTOPS.filter(l => {
-    if (!RANGES[state.range][1](l)) return false;
-    if (state.tiers.size && !state.tiers.has(l.tier)) return false;
-    if (state.brand && brand(l) !== state.brand) return false;
-    if (state.max && l.price > state.max) return false;
-    const hay = `${/2[25]6V/.test(l.cpu) ? "lunar lake " : ""}${l.name} ${l.cpu} ${l.gpu} ${l.ram} ${l.ssd} ${TIERS[l.tier]}`.toLowerCase();
-    return words.every(w => hay.includes(w));
-  }).sort(SORTS[state.sort]);
+  return LAPTOPS.filter(l => RANGES[state.range][1](l)
+    && (!state.onlyWish || state.wish.has(l.id))
+    && (!state.tier || l.tier === state.tier)
+    && (!state.brand || brand(l) === state.brand)
+    && (!state.max || l.price <= state.max)
+    && matches(l, state.q)).sort(SORTS[state.sort]);
 }
 
 const nearView = r => r.bottom > -300 && r.top < innerHeight + 300;
@@ -137,12 +160,13 @@ const nearView = r => r.bottom > -300 && r.top < innerHeight + 300;
 function render() {
   const grid = $('grid'), list = filtered(), move = !calm() && grid.childElementCount;
   const before = new Map();
-  if (move) for (const el of grid.children) if (el.dataset.id) before.set(el.dataset.id, el.getBoundingClientRect());
+  if (move) for (const el of grid.querySelectorAll('.card')) before.set(el.dataset.id, el.getBoundingClientRect());
 
   grid.replaceChildren(...layout(list));
+  const noWish = state.onlyWish && !state.wish.size;
   $('empty').hidden = list.length > 0;
-  $('empty-t').textContent = state.range === 'wish' && !state.wish.size ? 'Wishlist masih kosong' : 'Nggak ada yang cocok';
-  $('empty-p').textContent = state.range === 'wish' && !state.wish.size ? 'Tap ikon hati di kartu laptop buat nyimpen kandidatmu.' : 'Coba kata kunci lain atau reset filternya.';
+  $('empty-t').textContent = noWish ? 'Wishlist masih kosong' : 'Nggak ada yang cocok';
+  $('empty-p').textContent = noWish ? 'Tap ikon hati di foto laptop buat nyimpen kandidatmu.' : 'Coba kata kunci lain atau reset filternya.';
 
   if (move) {
     // baca semua posisi dulu, baru animasikan, supaya layout cuma dihitung sekali
@@ -163,33 +187,26 @@ function render() {
 }
 
 function renderTools(n) {
-  for (const b of $('tabs').querySelectorAll('button')) {
-    b.setAttribute('aria-pressed', b.dataset.range === state.range);
-    b.querySelector('small').textContent = LAPTOPS.filter(RANGES[b.dataset.range][1]).length;
+  for (const [id, v] of [['f-range', state.range], ['f-tier', state.tier || ''], ['f-brand', state.brand]]) {
+    $(id).value = v;
+    $(id).classList.toggle('set', !!v && v !== 'all');
   }
-  movePill($('tabs'));
-  for (const b of $('tiers').querySelectorAll('[data-tier]')) b.setAttribute('aria-pressed', state.tiers.has(+b.dataset.tier));
-  for (const b of $('tiers').querySelectorAll('[data-brand]')) b.setAttribute('aria-pressed', state.brand === b.dataset.brand);
   $('sort').value = state.sort;
   if ($('search').value !== state.q) $('search').value = state.q;
   $('result').textContent = `${n} dari ${LAPTOPS.length} laptop${state.max ? `, maksimal Rp${state.max / 1e6} jt` : ''}`;
-  $('reset').hidden = !(state.range !== 'all' || state.tiers.size || state.brand || state.max || state.q);
-  const w = state.wish.size;
-  $('wish-n').textContent = w;
-  $('wish-n').hidden = !w;
+  $('reset').hidden = !(state.range !== 'all' || state.tier || state.brand || state.max || state.q || state.onlyWish);
+  $('wish-n').textContent = state.wish.size;
+  $('wish-btn').setAttribute('aria-pressed', state.onlyWish);
 }
 
 function movePill(tabs) {
-  const on = tabs.querySelector('[aria-pressed="true"], [aria-selected="true"]'), pill = tabs.querySelector('.pill');
+  const on = tabs.querySelector('[aria-selected="true"]'), pill = tabs.querySelector('.pill');
   if (!on || !on.offsetWidth) return;
   pill.style.width = on.offsetWidth + 'px';
   pill.style.transform = `translateX(${on.offsetLeft}px)`;
 }
 
-function reset() {
-  Object.assign(state, { range: 'all', brand: null, max: null, q: '' });
-  state.tiers.clear();
-}
+function reset() { Object.assign(state, { range: 'all', tier: 0, brand: '', max: null, q: '', onlyWish: false }); }
 
 function toList() { $('list').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); }
 
@@ -201,13 +218,15 @@ function toggleWish(id) {
   btn.setAttribute('aria-pressed', on);
   if (on && !calm()) btn.firstElementChild.animate([{ transform: 'scale(.6)' }, { transform: 'scale(1.25)' }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
   toast(on ? 'Disimpan ke wishlist' : 'Dihapus dari wishlist');
-  state.range === 'wish' ? render() : renderTools(filtered().length);
+  snd.pop();
+  state.onlyWish ? render() : renderTools(filtered().length);
 }
 
 function toggleCmp(id) {
   if (state.cmp.includes(id)) state.cmp = state.cmp.filter(x => x !== id);
   else if (state.cmp.length === 3) return toast('Maksimal 3 laptop untuk dibandingkan');
   else { state.cmp.push(id); }
+  snd.pop();
   renderTray();
   if (state.cmp.includes(id)) flyToTray(id);
 }
@@ -216,28 +235,26 @@ function renderTray() {
   document.body.classList.toggle('has-tray', state.cmp.length > 0);
   $('slots').innerHTML = [0, 1, 2].map(i => {
     const l = byId(state.cmp[i]);
-    return l ? `<div class="slot on t${l.tier}" data-slot="${l.id}"><img src="images/${l.id}.webp" alt=""><button data-rm="${l.id}" aria-label="Hapus ${l.name} dari perbandingan">${icon('x')}</button></div>` : '<div class="slot"></div>';
+    return l ? `<div class="slot" data-slot="${l.id}"><img src="${cutout(l)}" alt=""><button data-rm="${l.id}" aria-label="Hapus ${l.name} dari perbandingan">${icon('x')}</button></div>` : '<div class="slot"></div>';
   }).join('');
   $('cmp-go').textContent = state.cmp.length < 2 ? 'Pilih 1 lagi' : `Bandingkan ${state.cmp.length}`;
   $('cmp-go').disabled = state.cmp.length < 2;
-  $('cmp-go').style.opacity = state.cmp.length < 2 ? .55 : 1;
   for (const [id, el] of cards) {
     const on = state.cmp.includes(id), b = el.querySelector('.cmp');
     el.classList.toggle('picked', on);
     b.setAttribute('aria-pressed', on);
-    b.innerHTML = on ? icon('check') + 'Dipilih' : icon('scale') + 'Bandingkan';
   }
 }
 
 function flyToTray(id) {
-  const from = cards.get(id).querySelector('.shot img'), slot = document.querySelector(`[data-slot="${id}"] img`);
+  const from = cards.get(id).querySelector('.pic img'), slot = document.querySelector(`[data-slot="${id}"] img`);
   if (calm() || !slot) return;
   const a = from.getBoundingClientRect(), tray = $('tray');
   tray.style.transition = 'none'; const b = slot.getBoundingClientRect(); tray.style.transition = '';
   if (a.bottom < 0 || a.top > innerHeight) return;
   const g = from.cloneNode();
   g.alt = '';
-  Object.assign(g.style, { position: 'fixed', zIndex: 40, left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px', borderRadius: '12px', background: '#fff', objectFit: 'cover', transformOrigin: '0 0', pointerEvents: 'none', margin: 0 });
+  Object.assign(g.style, { inset: 'auto', position: 'fixed', zIndex: 40, left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px', objectFit: 'contain', maxWidth: 'none', transformOrigin: '0 0', pointerEvents: 'none', margin: 0 });
   document.body.append(g);
   slot.style.opacity = 0;
   const done = () => { g.remove(); slot.style.opacity = ''; };
@@ -252,10 +269,11 @@ function openCompare() {
     return `<tr><th scope="row">${label}</th>${ls.map(l => `<td class="num"><span class="${score && !tie && score(l) === top ? 'best' : ''}">${show(l)}</span></td>`).join('')}</tr>`;
   };
   const ul = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
-  $('cmp-table').innerHTML = `<thead><tr><th><span class="sr">Spesifikasi</span></th>${ls.map(l => `<th scope="col"><div class="shot ${l.shot} t${l.tier}"><img src="images/${l.id}.webp" alt="" ${fit}></div>${l.name}</th>`).join('')}</tr></thead><tbody>
+  $('cmp-table').style.setProperty('--n', ls.length);
+  $('cmp-table').innerHTML = `<thead><tr><th><span class="sr">Spesifikasi</span></th>${ls.map(l => `<th scope="col"><div><img src="${cutout(l)}" alt=""></div>${l.name}</th>`).join('')}</tr></thead><tbody>
     ${row('Harga', l => rp(l.price), l => l.price, 'min')}
-    ${row('Tier', tierTag)}
-    ${row('CPU', l => die(l) + ' ' + l.cpu)}${row('GPU', l => l.gpu)}
+    ${row('Tier', l => TIERS[l.tier])}
+    ${row('CPU', l => l.cpu)}${row('GPU', l => l.gpu)}
     ${row('RAM', l => `${l.ram}<br>${upg(l.ramUp, 'soldered')}`)}
     ${row('SSD', l => `${l.ssd}<br>${upg(l.ssdUp, 'slot terbatas')}`)}
     ${row('Baterai ringan', l => `~${l.bat[1]} jam`, l => l.bat[1], 'max')}
@@ -282,21 +300,31 @@ for (const d of document.querySelectorAll('dialog')) {
   d.addEventListener('cancel', e => { if (e.target === d) { e.preventDefault(); hide(d); } });
 }
 
-function openDetail(id) {
+let current = null;
+function openDetail(id, from) {
   const l = byId(id), url = location.href.split('#')[0] + '#' + id;
   const wa = encodeURIComponent(`Cek laptop ini: ${l.name}, ${jt(l.price)} (${TIERS[l.tier]}). ${url}`);
   const many = l.shopee.length > 1;
-  $('detail').className = 'sheet t' + l.tier;
-  $('detail').innerHTML = `
-    <div class="d-head"><h2 id="d-title">${l.name}</h2><button class="icon-btn" data-close aria-label="Tutup">${icon('x')}</button></div>
+  current = id;
+  const fill = () => {
+    $('detail').innerHTML = `
+    <div class="d-head"><h2 id="d-title">${l.name}</h2>
+      <button class="icon-btn" data-step="-1" aria-label="Laptop sebelumnya">${icon('left')}</button><button class="icon-btn" data-step="1" aria-label="Laptop berikutnya">${icon('right')}</button>
+      <button class="icon-btn" data-close aria-label="Tutup">${icon('x')}</button></div>
     <div class="d-body">
       <div>
-        <figure class="shot ${l.shot}">${shot(l)}</figure>
-        <p class="d-price">${rp(l.price)}</p>
-        <p class="d-meta">Harga dicek ${tgl(l.checked)}${l.store ? `, ${l.store}` : ''}. Bisa berubah sewaktu-waktu.</p>
+        <div class="d-pic"><img src="${cutout(l)}" alt="${l.name}"></div>
+        ${l.shot === 'photo' ? '<button class="link d-real" data-real aria-pressed="false">Lihat foto aslinya</button>' : ''}
         ${l.note ? `<p class="d-note${l.verify ? ' warn' : ''}">${l.verify ? '<b>Konfirmasi dulu.</b> ' : ''}${l.note}</p>` : ''}
       </div>
-      <div>${labels(l)}${specs(l)}${meters(l)}<p class="d-meta">Baterai beban berat ~${dec(heavy(l))} jam. Semua angka baterai perkiraan.</p></div>
+      <div>
+        <p class="d-say"><b>${TIERS[l.tier]}.</b> ${TIER_SAY[l.tier]}</p>
+        <p class="d-price">${rp(l.price)}</p>
+        <p class="d-meta">Harga dicek ${tgl(l.checked)}${l.store ? `, ${l.store}` : ''}. Bisa berubah sewaktu-waktu.</p>
+        ${specs(l)}
+        ${meters(l)}
+        <p class="d-meta">Baterai beban berat ~${dec(heavy(l))} jam. Semua angka baterai perkiraan.</p>
+      </div>
       <div class="pc"><h3>Kelebihan</h3><ul>${l.pros.map(p => `<li>${icon('check')}<span>${p}</span></li>`).join('')}</ul></div>
       <div class="pc con"><h3>Kekurangan</h3><ul>${l.cons.map(p => `<li>${icon('x')}<span>${p}</span></li>`).join('')}</ul></div>
     </div>
@@ -305,9 +333,33 @@ function openDetail(id) {
       ${l.review.map((r, i) => `<a class="btn btn-line" href="${r}" target="_blank" rel="noopener">${icon('play')}Review${l.review.length > 1 ? ' ' + (i + 1) : ''}</a>`).join('')}
       <a class="btn btn-line" href="https://wa.me/?text=${wa}" target="_blank" rel="noopener">${icon('chat')}Share WA</a>
     </div>`;
-  show($('detail'));
+    show($('detail'));
+  };
   history.replaceState(null, '', '#' + id);
+  if (!from || calm() || !document.startViewTransition) return fill();
+  // Foto di kartu membesar jadi foto di detail
+  const root = document.documentElement;
+  root.classList.add('vt');
+  from.style.viewTransitionName = 'laptop';
+  const vt = document.startViewTransition(() => {
+    from.style.viewTransitionName = '';
+    fill();
+    $('detail').querySelector('.d-pic img').style.viewTransitionName = 'laptop';
+  });
+  const done = () => { const i = $('detail').querySelector('.d-pic img'); if (i) i.style.viewTransitionName = ''; root.classList.remove('vt'); };
+  vt.finished.then(done, done);
 }
+function stepDetail(n) {
+  const shownIds = [...$('grid').querySelectorAll('.card')].map(c => c.dataset.id);
+  const ids = shownIds.includes(current) ? shownIds : LAPTOPS.map(l => l.id);
+  openDetail(ids[(ids.indexOf(current) + n + ids.length) % ids.length]);
+  $('detail').querySelector(`[data-step="${n}"]`).focus();
+  if (!calm()) $('detail').querySelector('.d-body').animate([{ opacity: 0, transform: `translateX(${n * 28}px)` }, { opacity: 1, transform: 'none' }], { duration: 320, easing: EASE });
+}
+$('detail').addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') stepDetail(-1);
+  if (e.key === 'ArrowRight') stepDetail(1);
+});
 $('detail').addEventListener('close', () => history.replaceState(null, '', location.pathname + location.search));
 
 function setTab(t) {
@@ -332,125 +384,215 @@ function toast(msg) {
   toastT = setTimeout(() => t.classList.remove('on'), 2000);
 }
 
-/* Peta harga: satu titik per laptop, sejajar dengan slider */
-const LO = 9e6, HI = 20e6, axisX = p => Math.min(Math.max((p - LO) / (HI - LO), 0), 1);
-const dots = new Map();
-{
-  const sorted = [...LAPTOPS].sort((a, b) => a.price - b.price);
-  for (const l of sorted) {
-    const b = document.createElement('button');
-    b.className = 't' + l.tier;
-    b.tabIndex = -1;
-    b.dataset.open = l.id;
-    dots.set(l.id, b);
+/* Pedal */
+const KNOBS = {
+  budget: { min: 9, max: 20, label: 'Budget maksimal', text: v => `${v} juta rupiah` },
+  bat: { min: 0, max: 10, label: 'Baterai' },
+  light: { min: 0, max: 10, label: 'Ringan' },
+  game: { min: 0, max: 10, label: 'Gaming' }
+};
+const PRESETS = {
+  'Kuliah harian': { budget: 13, bat: 4, light: 3, game: 0 },
+  'Sering mobile': { budget: 15, bat: 8, light: 9, game: 0 },
+  'Sambil gaming': { budget: 18, bat: 0, light: 0, game: 10 },
+  'Semurah mungkin': { budget: 9, bat: 0, light: 0, game: 0 }
+};
+const say = v => v === 0 ? 'nggak penting' : v < 4 ? 'sedikit' : v < 8 ? 'penting' : 'wajib';
+const dial = { ...PRESETS['Kuliah harian'] };
+const SWEEP = 270;
+const knobEls = {};
+
+function makeKnob(key) {
+  const k = KNOBS[key], n = k.max - k.min, big = key === 'budget';
+  const el = document.createElement('div');
+  el.className = 'knob';
+  const at = (i, r) => { const a = (i / n * SWEEP - 135 - 90) * Math.PI / 180; return [50 + r * Math.cos(a), 50 + r * Math.sin(a)]; };
+  let marks = '';
+  for (let i = 0; i <= n; i++) {
+    const [x1, y1] = at(i, 37.5), [x2, y2] = at(i, 41.5);
+    marks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+    if (big && [0, 3, 6, 9, 11].includes(i)) { const [x, y] = at(i, 48.500); marks += `<text x="${x}" y="${y}" style="font-size:6.500px">${k.min + i}</text>`; }
   }
-  $('dots').append(...dots.values());
-  // Titik yang harganya berdekatan ditumpuk, jaraknya ikut lebar layar
-  const place = () => {
-    const ends = [], gap = 17 / Math.max($('dots').clientWidth - 28, 1);
-    for (const l of sorted) {
-      const x = axisX(l.price);
-      let y = ends.findIndex(e => x - e >= gap);
-      if (y < 0) y = ends.length;
-      ends[y] = x;
-      dots.get(l.id).style.cssText = `--x:${x};--y:${y}`;
-    }
-    $('dots').style.setProperty('--rows', ends.length);
+  el.innerHTML = `<input type="range" min="${k.min}" max="${k.max}" step="1" aria-label="${k.label}"><svg viewBox="0 0 100 100" aria-hidden="true">${marks}</svg><div class="cap"><i></i></div>`;
+  const input = el.firstChild;
+  input.addEventListener('input', () => turn(key, +input.value));
+
+  let last, raw, moved;
+  const polar = e => {
+    const r = el.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
+    return [Math.atan2(y, x) * 180 / Math.PI + 90, Math.hypot(x, y)];
   };
-  place();
-  addEventListener('resize', place);
-  $('axis').innerHTML = [9, 12, 15, 18, 20].map(v => `<span style="--x:${axisX(v * 1e6)}">${v === 9 ? '≤9' : v} jt</span>`).join('');
-  $('legend').innerHTML = Object.entries(TIERS).map(([t, n]) => `<span class="t${t}"><i class="dot"></i>${n}</span>`).join('');
-  const tip = Object.assign(document.createElement('div'), { className: 'tip', hidden: true });
-  $('dots').append(tip);
-  $('dots').addEventListener('pointerover', e => {
-    const b = e.target.closest('button'), l = b && byId(b.dataset.open);
-    tip.hidden = !l || e.pointerType === 'touch';
-    if (l) { tip.textContent = `${l.name}, ${jt(l.price)}`; tip.style.cssText = b.style.cssText; }
+  const wrap = a => ((a + 180) % 360 + 360) % 360 - 180;
+  el.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    e.preventDefault();
+    el.setPointerCapture(e.pointerId);
+    input.focus({ preventScroll: true, focusVisible: false });
+    last = polar(e)[0]; raw = dial[key]; moved = 0;
+    el.classList.add('drag');
   });
-  $('dots').addEventListener('pointerleave', () => { tip.hidden = true; });
+  el.addEventListener('pointermove', e => {
+    if (!el.classList.contains('drag')) return;
+    const [a, r] = polar(e);
+    if (r < 8) { last = a; return; }
+    const d = wrap(a - last);
+    last = a; moved += Math.abs(d);
+    raw = Math.min(k.max, Math.max(k.min, raw + d / SWEEP * n));
+    el.style.setProperty('--a', (raw - k.min) / n * SWEEP - 135 + 'deg');
+    turn(key, Math.round(raw), true);
+  });
+  const end = e => {
+    if (!el.classList.contains('drag')) return;
+    el.classList.remove('drag');
+    // Ketuk tanpa memutar: knob lompat ke arah yang diketuk
+    const a = wrap(polar(e)[0]);
+    if (e.type === 'pointerup' && moved < 4 && Math.abs(a) <= 150) turn(key, Math.round(k.min + (Math.min(135, Math.max(-135, a)) + 135) / SWEEP * n));
+    paintKnob(key);
+  };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+  knobEls[key] = el;
+  return el;
+}
+function paintKnob(key, keepAngle) {
+  const k = KNOBS[key], el = knobEls[key], v = dial[key], input = el.firstChild;
+  if (!keepAngle) el.style.setProperty('--a', (v - k.min) / (k.max - k.min) * SWEEP - 135 + 'deg');
+  input.value = v;
+  input.setAttribute('aria-valuetext', k.text ? k.text(v) : `${v} dari 10, ${say(v)}`);
+  el.querySelectorAll('line').forEach((x, i) => x.classList.toggle('on', i <= v - k.min));
+  if (key === 'budget') $('lcd').textContent = `Rp${v} jt`;
+  else el.nextElementSibling.lastElementChild.textContent = say(v);
+}
+function turn(key, v, dragging) {
+  if (v === dial[key]) return;
+  dial[key] = v;
+  snd.tick((v - KNOBS[key].min) / (KNOBS[key].max - KNOBS[key].min));
+  paintKnob(key, dragging);
+  retune();
 }
 
-/* Hero: pick terbaik sesuai budget */
-let shown = null, shownPrice = 0, tween;
-function bestFor(max) { return LAPTOPS.filter(l => l.price <= max && !l.verify).sort((a, b) => a.tier - b.tier || b.price - a.price)[0]; }
-function renderBudget() {
-  const r = $('budget'), v = +r.value, max = v * 1e6, l = bestFor(max);
-  r.style.setProperty('--p', (v - r.min) / (r.max - r.min) * 100 + '%');
-  r.setAttribute('aria-valuetext', v + ' juta rupiah');
-  $('budget-out').textContent = `Rp${v} jt`;
-  $('budget-n').textContent = LAPTOPS.filter(x => x.price <= max).length;
-  for (const x of LAPTOPS) { const c = dots.get(x.id).classList; c.toggle('off', x.price > max); c.toggle('now', x === l); }
-  $('s-tier').textContent = `${TIERS[l.tier]} di budget Rp${v} jt`;
+/* Skor: tier jadi dasar, knob menambah bobot. Laptop yang variannya belum jelas tidak ikut. */
+const TIER_BASE = { 1: 3, 2: 2.4, 3: 2, 4: 1.2, 5: 0 };
+const span = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
+const score = l => TIER_BASE[l.tier]
+  + dial.bat * .4 * span(l.bat[1], 5, 18)
+  + dial.light * .4 * span(-l.weight, -2.3, -1)
+  + dial.game * .6 * span(l.gaming, 2, 5);
+let ranked = [], pos = 0, shown = null, shownPrice = 0, tween;
+
+function retune() {
+  ranked = LAPTOPS.filter(l => l.price <= dial.budget * 1e6 && !l.verify).sort((a, b) => score(b) - score(a) || b.price - a.price);
+  pos = 0;
+  for (const b of $('presets').children) b.setAttribute('aria-pressed', Object.entries(PRESETS[b.textContent]).every(([k, v]) => dial[k] === v));
+  const n = LAPTOPS.filter(l => l.price <= dial.budget * 1e6).length;
+  $('budget-go').textContent = `Lihat ${n} laptop di budget ini`;
+  output();
+}
+function output() {
+  const l = ranked[pos];
+  $('p-count').textContent = `Kandidat ${pos + 1} dari ${ranked.length}`;
   if (l === shown) return;
-  const first = !shown;
+  const first = !shown, box = $('amp-img'), old = box.lastElementChild;
   shown = l;
-  $('screen').setAttribute('aria-label', `Lihat detail ${l.name}`);
-  $('hero').className = 'hero t' + l.tier;
-  $('top').className = $('top').className.replace(/t\d/, 't' + l.tier);
-  $('s-shot').className = 'shot ' + l.shot;
-  $('s-shot').innerHTML = `<img src="images/${l.id}.webp" alt="" ${fit}>`;
-  $('s-name').textContent = l.name;
-  $('s-cpu').textContent = `${l.cpu}, ${l.ram}, ${l.ssd}`;
+  $('amp').setAttribute('aria-label', `Lihat detail ${l.name}`);
+  $('amp-tier').textContent = TIERS[l.tier];
+  $('amp-name').textContent = l.name;
+  $('amp-cpu').textContent = `${l.cpu}, ${l.ram}, ${l.ssd}`;
+  $('amp-facts').innerHTML = `<li>Baterai <b>~${l.bat[1]} jam</b></li><li>Berat <b>${dec(l.weight)} kg</b></li><li>Gaming <b>${l.gaming}/5</b></li>`;
+  const img = Object.assign(new Image(), { src: cutout(l), alt: '' });
   cancelAnimationFrame(tween);
-  if (calm() || first) { shownPrice = l.price; $('s-price').textContent = jt(l.price); return; }
-  $('s-shot').firstChild.animate([{ opacity: 0, translate: '24px 0' }, { opacity: 1, translate: '0 0' }], { duration: 420, easing: EASE });
-  for (const [i, id] of ['s-tier', 's-name', 's-cpu'].entries()) $(id).animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: i * 40, easing: EASE, fill: 'backwards' });
+  if (first || calm()) { box.replaceChildren(img); shownPrice = l.price; $('amp-price').textContent = jt(l.price); return; }
+
+  // Efek delay: laptop lama meninggalkan gema yang makin pudar, yang baru masuk dari arah kabel
+  box.replaceChildren(...[1, 2, 3].map(i => {
+    const g = old.cloneNode();
+    g.style.opacity = 0;
+    g.animate([{ opacity: .5 / i, transform: 'none' }, { opacity: 0, transform: `translateX(${-70 * i}px)` }], { duration: 420 + i * 130, easing: EASE }).finished.then(() => g.remove(), () => {});
+    return g;
+  }), img);
+  img.animate([{ opacity: 0, transform: 'translateX(70px)' }, { opacity: 1, transform: 'none' }], { duration: 460, delay: 60, easing: EASE, fill: 'backwards' });
+  document.querySelector('.cable .sig').animate([{ strokeDashoffset: 30 }, { strokeDashoffset: -104 }], { duration: 420, easing: 'ease-in-out' });
   const from = shownPrice, t0 = performance.now();
   const step = t => {
     const k = Math.min(Math.max((t - t0) / 420, 0), 1);
     shownPrice = from + (l.price - from) * (1 - (1 - k) ** 3);
-    $('s-price').textContent = jt(shownPrice);
+    $('amp-price').textContent = jt(shownPrice);
     if (k < 1) tween = requestAnimationFrame(step);
   };
   tween = requestAnimationFrame(step);
 }
+function stomp() {
+  $('stomp').classList.add('hit');
+  setTimeout(() => $('stomp').classList.remove('hit'), 130);
+  snd.chord();
+  if (ranked.length < 2) return toast('Cuma satu yang masuk, naikin budget-nya');
+  pos = (pos + 1) % ranked.length;
+  output();
+}
 
-/* Static bits */
-$('tabs').insertAdjacentHTML('beforeend', Object.entries(RANGES).map(([k, [n]]) => `<button data-range="${k}">${n} <small></small></button>`).join(''));
-$('tiers').innerHTML = Object.entries(TIERS).map(([k, n]) => `<button class="tier-btn t${k}" data-tier="${k}"><span class="dot"></span>${n} <small class="num">${LAPTOPS.filter(l => l.tier === +k).length}</small></button>`).join('')
-  + '<span class="sep"></span><button class="tier-btn" data-brand="intel"><span class="die intel"></span>Intel</button><button class="tier-btn" data-brand="amd"><span class="die"></span>AMD</button>';
+$('k-main').append(makeKnob('budget'));
+for (const k of ['bat', 'light', 'game']) {
+  const d = document.createElement('div');
+  d.append(makeKnob(k));
+  d.insertAdjacentHTML('beforeend', `<p>${KNOBS[k].label}<small></small></p>`);
+  $('k-row').append(d);
+}
+$('presets').innerHTML = Object.keys(PRESETS).map(n => `<button aria-pressed="false">${n}</button>`).join('');
+$('presets').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  Object.assign(dial, PRESETS[b.textContent]);
+  Object.keys(KNOBS).forEach(k => paintKnob(k));
+  snd.chord();
+  retune();
+});
+$('stomp').addEventListener('click', stomp);
+
+/* Isi statis */
+$('f-range').innerHTML = Object.entries(RANGES).map(([k, [n, f]]) => `<option value="${k}">${n}${k === 'all' ? '' : ` (${LAPTOPS.filter(f).length})`}</option>`).join('');
+$('f-tier').innerHTML = '<option value="">Semua tier</option>' + Object.entries(TIERS).map(([k, n]) => `<option value="${k}">${n} (${LAPTOPS.filter(l => l.tier === +k).length})</option>`).join('');
 $('traps').innerHTML = TRAPS.map(t => `<article class="trap">
-  <h3>${t.name}</h3><p class="cpu">${t.cpu}</p>
-  <p class="claim" aria-label="Harga diklaim ${rp(t.claim)}">${rp(t.claim)}</p>
-  <p>${t.issue}</p><p class="alt"><span class="lbl">Lebih masuk akal</span>${t.alt}</p>
-  <div class="row">${t.altId ? `<button class="btn btn-line" data-open="${t.altId}">Lihat alternatifnya</button>` : ''}<a class="btn btn-line" href="${shopUrl(t.shopee)}" target="_blank" rel="noopener">Lihat listingnya ${icon('out')}</a></div>
+  <div><h3>${t.name}</h3><p class="cpu">${t.cpu}</p><p class="claim" aria-label="Harga diklaim ${rp(t.claim)}">${rp(t.claim)}</p></div>
+  <div><h4>Masalahnya</h4><p>${t.issue}</p></div>
+  <div><h4>Lebih masuk akal</h4><p>${t.alt}</p>
+  <div class="row">${t.altId ? `<button class="btn btn-line" data-open="${t.altId}">Lihat alternatifnya</button>` : ''}<a class="btn btn-line" href="${shopUrl(t.shopee)}" target="_blank" rel="noopener">Lihat listingnya ${icon('out')}</a></div></div>
 </article>`).join('');
 for (const el of document.querySelectorAll('[data-updated]')) el.textContent = tgl(UPDATED);
+for (const el of document.querySelectorAll('[data-count]')) el.textContent = LAPTOPS.filter(l => matches(l, el.dataset.count)).length + ' laptop';
 $('n-new').textContent = LAPTOPS.filter(l => l.isNew).length;
-$('n-trap').textContent = TRAPS.length;
 
 /* Events */
 $('grid').addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (!b) return;
-  const id = b.closest('.card').dataset.id;
-  ({ wish: toggleWish, cmp: toggleCmp, open: openDetail })[b.dataset.act](id);
-});
-$('tabs').addEventListener('click', e => {
-  const b = e.target.closest('[data-range]');
-  if (!b) return;
-  state.range = b.dataset.range;
-  render();
-  const box = b.closest('.scroll-x');
-  box.scrollTo({ left: b.offsetLeft - box.clientWidth / 2 + b.offsetWidth / 2, behavior: calm() ? 'auto' : 'smooth' });
-});
-$('tiers').addEventListener('click', e => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  if (b.dataset.brand) state.brand = state.brand === b.dataset.brand ? null : b.dataset.brand;
-  else { const t = +b.dataset.tier; state.tiers.has(t) ? state.tiers.delete(t) : state.tiers.add(t); }
-  render();
+  const card = b.closest('.card'), id = card.dataset.id;
+  if (b.dataset.act === 'open') openDetail(id, card.querySelector('.pic img'));
+  else ({ wish: toggleWish, cmp: toggleCmp })[b.dataset.act](id);
 });
 $('search').addEventListener('input', e => { state.q = e.target.value; render(); });
 $('sort').addEventListener('change', e => { state.sort = e.target.value; render(); });
+$('f-range').addEventListener('change', e => { state.range = e.target.value; render(); });
+$('f-tier').addEventListener('change', e => { state.tier = +e.target.value; render(); });
+$('f-brand').addEventListener('change', e => { state.brand = e.target.value; render(); });
 for (const id of ['reset', 'empty-reset']) $(id).addEventListener('click', () => { reset(); render(); });
-$('budget').addEventListener('input', renderBudget);
-$('budget-go').addEventListener('click', () => { reset(); state.max = $('budget').value * 1e6; render(); toList(); });
-$('screen').addEventListener('click', () => openDetail(shown.id));
-$('wish-btn').addEventListener('click', () => { reset(); state.range = 'wish'; render(); toList(); });
+$('budget-go').addEventListener('click', () => { reset(); state.max = dial.budget * 1e6; render(); toList(); });
+$('amp').addEventListener('click', () => openDetail(shown.id, $('amp-img').lastElementChild));
+$('wish-btn').addEventListener('click', () => { state.onlyWish = !state.onlyWish; render(); });
 $('cmp-clear').addEventListener('click', () => { state.cmp = []; renderTray(); });
 $('cmp-go').addEventListener('click', openCompare);
+$('sound').addEventListener('click', () => {
+  snd.on = !snd.on;
+  store.set('sound', snd.on);
+  $('sound').setAttribute('aria-pressed', snd.on);
+  toast(snd.on ? 'Suara pedal nyala' : 'Suara pedal mati');
+  snd.chord();
+});
+// Checklist unboxing diingat di perangkat ini
+const checks = [...document.querySelectorAll('.check input')], ticked = store.get('unbox', []);
+checks.forEach((c, i) => {
+  c.checked = !!ticked[i];
+  c.addEventListener('change', () => { snd.pop(); store.set('unbox', checks.map(x => x.checked)); });
+});
 $('g-tabs').addEventListener('keydown', e => {
   if (!/^Arrow(Left|Right)$/.test(e.key)) return;
   const t = $('panel-tips').hidden ? 'tips' : 'setup';
@@ -458,11 +600,19 @@ $('g-tabs').addEventListener('keydown', e => {
   $('tab-' + t).focus();
 });
 document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-rm], [data-open], [data-guide], [data-tab], [data-find], [data-new], [data-copy]');
+  const b = e.target.closest('[data-rm], [data-open], [data-guide], [data-tab], [data-find], [data-new], [data-copy], [data-step], [data-real]');
   if (!b) return;
   const d = b.dataset;
   if (d.rm) toggleCmp(d.rm);
   if (d.open) openDetail(d.open);
+  if (d.step) stepDetail(+d.step);
+  if ('real' in d) {
+    const on = b.getAttribute('aria-pressed') !== 'true', pic = $('detail').querySelector('.d-pic');
+    b.setAttribute('aria-pressed', on);
+    b.textContent = on ? 'Lihat versi potongan' : 'Lihat foto aslinya';
+    pic.classList.toggle('real', on);
+    pic.firstElementChild.src = on ? `images/${current}.webp` : cutout(byId(current));
+  }
   if (d.guide) openGuide(d.guide);
   if (d.tab) setTab(d.tab);
   if ('new' in d) { reset(); state.range = 'new'; render(); toList(); }
@@ -481,41 +631,35 @@ $('theme').addEventListener('click', e => {
   if (!document.startViewTransition || calm()) return apply();
   const b = $('theme').getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
   const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  document.startViewTransition(apply).ready.then(() => root.animate(
+  root.classList.add('theming');
+  const vt = document.startViewTransition(apply);
+  vt.finished.finally(() => root.classList.remove('theming'));
+  vt.ready.then(() => root.animate(
     { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
     { duration: 520, easing: EASE, pseudoElement: '::view-transition-new(root)' }
   )).catch(() => {});
 });
-addEventListener('resize', () => { movePill($('tabs')); movePill($('g-tabs')); });
+addEventListener('resize', () => movePill($('g-tabs')));
 addEventListener('hashchange', checkHash);
 function checkHash() { const id = location.hash.slice(1); if (byId(id)) openDetail(id); }
 
-if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => $('top').classList.toggle('on-hero', e.isIntersecting), { rootMargin: '-68px 0px 0px' }).observe($('hero'));
-
 /* Init */
 for (const id of state.wish) cards.get(id).querySelector('.heart').setAttribute('aria-pressed', true);
+$('sound').setAttribute('aria-pressed', snd.on);
+Object.keys(KNOBS).forEach(k => paintKnob(k));
 render();
 renderTray();
-renderBudget();
+retune();
 checkHash();
-document.fonts?.ready.then(() => movePill($('tabs')));
 
-// Kartu dan coretan harga muncul saat discroll. Kontennya selalu terlihat walau animasi tidak jalan.
+// Coretan harga jebakan digambar saat terlihat
 if (!calm() && 'IntersectionObserver' in window) {
   const io = new IntersectionObserver(es => {
-    let n = 0;
     for (const { isIntersecting, target: el } of es) {
       if (!isIntersecting) continue;
       io.unobserve(el);
-      const delay = Math.min(n++, 5) * 50;
-      if (el.classList.contains('claim')) {
-        el.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 500, delay: 250, easing: EASE, fill: 'backwards', pseudoElement: '::after' });
-        continue;
-      }
-      el.animate([{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay, easing: EASE, fill: 'backwards' });
-      el.querySelectorAll('.bar .on').forEach((b, i) => b.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 700, delay: delay + 120 + i * 50, easing: EASE, fill: 'backwards' }));
+      el.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 500, delay: 250, easing: EASE, fill: 'backwards', pseudoElement: '::after' });
     }
   });
-  for (const el of cards.values()) io.observe(el);
   document.querySelectorAll('.claim').forEach(el => io.observe(el));
 }

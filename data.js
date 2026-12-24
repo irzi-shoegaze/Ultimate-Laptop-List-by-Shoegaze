@@ -1,5 +1,6 @@
 /*
   Data laptop. Buat nambah laptop: copy satu blok { ... }, ganti isinya, taruh fotonya di images/<id>.webp
+  Versi tanpa latar (transparan) ditaruh di images/cut/<id>.webp. Kalau belum ada, foto biasa yang dipakai.
 
   tier     1 Instant Buy, 2 My Top Pick, 3 Best Value, 4 Honorable Mention, 5 Overpriced
   price    harga dalam rupiah
